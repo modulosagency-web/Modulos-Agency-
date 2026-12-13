@@ -296,3 +296,15 @@ body{animation:pageIn .5s ease}
  .logo-track{animation:none!important}
  .grid .reveal{transition-delay:0s!important}
 }
+
+
+/* ===== BATCH2: blog + careers ===== */
+.postmeta{font-size:.82rem;color:var(--mut);margin:-6px 0 10px}
+.postbody{line-height:1.75;color:var(--mut);font-size:.97rem}
+.postbody p{margin-bottom:10px}
+.postbody a{color:var(--p);font-weight:700}
+.qa summary{display:flex;align-items:center}
+.roles .role{display:flex;flex-direction:column;gap:6px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rhead h3{margin:0}
+.roles .btn{align-self:flex-start;margin-top:8px}
