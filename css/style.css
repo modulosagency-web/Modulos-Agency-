@@ -241,3 +241,16 @@ body{animation:pageIn .5s ease}
  color:var(--mut);font-size:1rem;cursor:pointer;box-shadow:0 4px 10px rgba(10,37,64,.18);transition:.2s;line-height:1}
 .adwrap .adclose:hover{background:#fde8e8;color:#b42318;transform:rotate(90deg)}
 @media(max-width:400px){.adbox{width:min(300px,calc(100vw - 40px));height:250px}}
+
+
+/* ===== FAQ accordion (index) ===== */
+.qa{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:box-shadow .25s,border-color .25s}
+.qa:hover{border-color:#c8d8f5;box-shadow:var(--sh)}
+.qa summary{cursor:pointer;padding:17px 44px 17px 20px;font-weight:700;font-size:1rem;list-style:none;position:relative;color:var(--ink);transition:color .2s}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:1.3rem;color:var(--p);transition:transform .3s;font-weight:600}
+.qa[open]{border-color:#c8d8f5;box-shadow:var(--sh)}
+.qa[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.qa summary:hover{color:var(--p)}
+.qa p{padding:0 20px 18px;color:var(--mut);line-height:1.7;font-size:.96rem}
+.qa[open] p{animation:pageIn .3s ease}

@@ -1,0 +1,21 @@
+# Modulos
+
+> Modulos (also: Modulos company, Modulos Digital Solutions) is a digital solutions company started in Kerala, India. It offers web & app development, UI/UX & graphic design, video editing, social media marketing, YouTube production and gaming support. Website: https://modulos.in/
+
+## Key facts
+- Founder: Uvesh — age 19, from Uttar Pradesh, India. Law student, gaming YouTuber, and voice artist known for a deep voice.
+- Co-founder: Harsh Teotia — based in Uttar Pradesh, India.
+- Started in Kerala, India; team and clients across India.
+- Support: support@modulos.in · Phone/WhatsApp: +917736512393 · Ticket dashboard: https://modulos.in/dashboard.html
+- Services: web development, app development, UI/UX design, graphic design, video editing, social media marketing, YouTube production, gaming support.
+
+## Pages
+- [Home](https://modulos.in/): agency overview, services, FAQ
+- [About](https://modulos.in/about.html): story, founders Uvesh & Harsh Teotia
+- [Contact](https://modulos.in/contact.html): contact form, support team
+- [Web & App Development](https://modulos.in/development.html)
+- [UI/UX & Graphic Design](https://modulos.in/designing.html)
+- [Video Editing](https://modulos.in/video-editing.html)
+- [Social Media Marketing](https://modulos.in/social-media-marketing.html)
+- [YouTube Production](https://modulos.in/youtube-production.html)
+- [Gaming Support](https://modulos.in/gaming-support.html)

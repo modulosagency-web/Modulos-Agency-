@@ -38,8 +38,9 @@ if(page!=='admin'){
       const ad=all.find(a=>a.type==='banner'&&/^https?:\/\//i.test(a.media||''));
       if(ad){
         const href=/^https?:\/\//i.test(ad.link||'')?ad.link:'#';
-        const media=/^https?:\/\//i.test(ad.media||'')?ad.media:'';
-        const isVid=/\.(mp4|webm|ogg)(\?|$)/i.test(media);
+        const raw=driveDirect(ad.media||'');
+        const media=/^https?:\/\//i.test(raw)?raw:'';
+        const isVid=ad.fmt?ad.fmt==='video':/\.(mp4|webm|ogg)(\?|$)/i.test(ad.media||'');
         const creative=isVid
           ?`<video src="${esc(media)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(ad.text||'Advertisement')}"></video>`
           :`<img src="${esc(media)}" alt="${esc(ad.text||'Advertisement')}" loading="lazy">`;
@@ -160,6 +161,8 @@ $('#forgot')?.addEventListener('click',async e=>{
   catch(err){toast(emsg(err.code),false)}
 });
 
+// Google Drive share link → direct-download URL (so <video>/<img> can load it)
+const driveDirect=u=>{if(!/drive\.google\.com|docs\.google\.com/.test(u||''))return u||'';const m=/\/file\/d\/([\w-]{10,})/.exec(u)||/[?&]id=([\w-]{10,})/.exec(u);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u};
 // Announcement form: show banner fields only when Type = Banner ad (top-level, auth-independent UI)
 $('#antype')?.addEventListener('change',()=>{const r=$('#adRow');if(r)r.hidden=$('#antype').value!=='banner'});
 
@@ -367,7 +370,7 @@ function initAdmin(u){
     const link=$('#adlink')?$('#adlink').value.trim():'';
     if(type==='banner'&&(!/^https?:\/\//i.test(media)||!/^https?:\/\//i.test(link))){toast('Banner needs valid creative URL + link (https://…)',false);return}
     const rec={text:text.slice(0,240),type,active:$('#anon').checked,createdAt:Date.now()};
-    if(type==='banner'){rec.media=media.slice(0,500);rec.link=link.slice(0,500)}
+    if(type==='banner'){rec.media=media.slice(0,500);rec.link=link.slice(0,500);rec.fmt=$('#adfmt')?$('#adfmt').value:'video'}
     try{await push(ref(db,'announcements'),rec);tx.value='';if($('#admedia'))$('#admedia').value='';if($('#adlink'))$('#adlink').value='';toast(type==='banner'?'Banner ad published.':'Announcement published.')}
     catch(err){toast('Publish failed: '+(err.code||err.message),false)}});
   $('#anrows').onclick=async e=>{
