@@ -316,3 +316,9 @@ body{animation:pageIn .5s ease}
 .wa i{margin-top:2px}
 @media (max-width:600px){.wa{width:50px;height:50px;font-size:1.5rem;right:14px;bottom:14px}}
 .mod-faq summary{font-size:.97rem}
+
+
+/* ===== BATCH4: a11y + install ===== */
+.skip-link{position:absolute;left:-999px;top:8px;z-index:200;background:var(--p);color:#fff;padding:10px18px;border-radius:8px;font-weight:700;transition:left .15s}
+.skip-link:focus{left:8px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--p);outline-offset:2px;border-radius:6px}

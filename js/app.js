@@ -427,3 +427,12 @@ document.querySelectorAll('.stats b').forEach(b=>{
   requestAnimationFrame(tick)}),{threshold:.4});
  io2.observe(b);
 });
+// ---------- a11y: mark active nav item ----------
+try{
+ const pn=(document.body.dataset.page||'').replace('.html','');
+ document.querySelectorAll('#nav > a, #nav .dd > a').forEach(a=>{
+  const h=(a.getAttribute('href')||'').split('#')[0].replace('.html','');
+  if(h && pn && h===pn && h!=='index') a.setAttribute('aria-current','page');
+  if(h==='index' && pn==='home') a.setAttribute('aria-current','page');
+ });
+}catch(e){}
