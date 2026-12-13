@@ -413,3 +413,17 @@ function initAdmin(u){
 }
 const af2=$('#adminForm');
 af2?.addEventListener('submit',async e=>{e.preventDefault();try{const c=await signInWithEmailAndPassword(auth,af2.email.value.trim(),af2.password.value);await trackLogin(c.user)}catch(err){toast(emsg(err.code),false)}});
+
+// ---------- scroll progress bar (compositor-friendly scaleX) ----------
+const prog=document.getElementById('prog');
+if(prog){addEventListener('scroll',()=>{const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;prog.style.transform='scaleX('+(max>0?h.scrollTop/max:0)+')'},{passive:true})}
+// ---------- stats count-up (fires once, skips non-numeric like liveVisitors) ----------
+document.querySelectorAll('.stats b').forEach(b=>{
+ const m=(b.textContent||'').trim().match(/^(\d+)(\+|%|h)?$/); if(!m)return;
+ const end=+m[1],suf=m[2]||'';
+ const io2=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io2.disconnect();
+  const t0=performance.now(),dur=750;
+  const tick=t=>{const k=Math.min(1,(t-t0)/dur);const ease=1-Math.pow(1-k,3);b.textContent=Math.round(end*ease)+suf;if(k<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}),{threshold:.4});
+ io2.observe(b);
+});
