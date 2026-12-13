@@ -1,10 +1,10 @@
-import {auth,db,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,ref,runTransaction,push,set,get,child,update,onValue} from './firebase-config.js';
+import {auth,db,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,ref,runTransaction,push,set,get,child,update,onValue} from './firebase-config.js';
 const ADMIN='admin@modulos.in',$=s=>document.querySelector(s),page=document.body.dataset.page;
 const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,ok=true)=>{const t=$('#toast');t.textContent=m;t.className='show'+(ok?'':' err');setTimeout(()=>t.className='',3800)};
 const when=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 const cls=s=>s==='resolved'?'done':s==='in-progress'?'progress':'';
-const emsg=c=>({'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'Email already registered. Please login.','auth/weak-password':'Password must be6+ characters.','auth/too-many-requests':'Too many attempts. Try again later.','auth/invalid-email':'Please enter a valid email address.','auth/network-request-failed':'Network error. Check your connection.'}[c]||'Something went wrong. Try again.');
+const emsg=c=>({'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'Email already registered. Please login.','auth/weak-password':'Password must be6+ characters.','auth/too-many-requests':'Too many attempts. Try again later.','auth/invalid-email':'Please enter a valid email address.','auth/user-not-found':'No account found with this email.','auth/missing-password':'Please enter your password.','auth/network-request-failed':'Network error. Check your connection.'}[c]||'Something went wrong. Try again.');
 let user=null;
 
 $('#menuBtn')?.addEventListener('click',()=>$('#nav').classList.toggle('open'));
@@ -71,6 +71,14 @@ if(af){
   $('#vcheck').onclick=async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);loginState(auth.currentUser)}else toast('Not verified yet. Click the link in your email.',false)};
   $('#vresend').onclick=()=>sendEmailVerification(auth.currentUser).then(()=>toast('Verification email sent.')).catch(e=>toast(emsg(e.code),false));
 }
+// Forgot password → reset link on email
+$('#forgot')?.addEventListener('click',async e=>{
+  e.preventDefault();
+  const em=af.email.value.trim();
+  if(!em){toast('Enter your email first, then click Forgot password.',false);af.email.focus();return}
+  try{await sendPasswordResetEmail(auth,em);toast('Password reset link sent to your email. Check inbox & spam.')}
+  catch(err){toast(emsg(err.code),false)}
+});
 
 // ---------- Chat helpers ----------
 function listen(tid,box,viewer,typingEl){
