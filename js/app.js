@@ -17,7 +17,7 @@ const lv=$('#liveVisitors');
 if(lv)onValue(ref(db,'stats/visitors'),s=>{lv.textContent=(s.val()||0)+'+'},()=>{const box=lv.closest('div');if(box)box.style.display='none'});
 
 // ---------- Announcement bar (offers / notices from admin) ----------
-if(page!=='admin'&&!sessionStorage.getItem('annHide')){
+if(page!=='admin'&&page!=='dashboard'&&!sessionStorage.getItem('annHide')){
   const bar=document.createElement('div');bar.className='annbar';bar.hidden=true;document.body.prepend(bar);
   let items=[],idx=0,timer=null;
   const paint=()=>{
@@ -31,6 +31,20 @@ if(page!=='admin'&&!sessionStorage.getItem('annHide')){
     items=Object.values(s.val()||{}).filter(a=>a&&a.active!==false).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     idx=0;paint();clearInterval(timer);
     if(items.length>1)timer=setInterval(()=>{idx=(idx+1)%items.length;paint()},6000);
+  },()=>{});
+}
+// ---------- Floating announcement popup (dashboard) ----------
+if(page==='dashboard'&&!sessionStorage.getItem('annPopHide')){
+  onValue(ref(db,'announcements'),s=>{
+    if(sessionStorage.getItem('annPopHide')||document.querySelector('.annpop'))return;
+    const a=Object.values(s.val()||{}).filter(x=>x&&x.active!==false&&x.text).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0))[0];
+    if(!a)return;
+    const url=/^https?:\/\//i.test(a.link||'')?a.link:'';
+    const pop=document.createElement('div');pop.className='annpop';
+    pop.innerHTML=`<button class="pclose" aria-label="Close">&times;</button><div class="pico">\u{1F389}</div><div class="ptxt"><b>Fresh from Modulos</b><p>${esc(a.text)}</p>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Learn more &rarr;</a>`:''}</div>`;
+    document.body.appendChild(pop);
+    setTimeout(()=>pop.classList.add('show'),600);
+    pop.querySelector('.pclose').onclick=()=>{sessionStorage.setItem('annPopHide','1');pop.classList.remove('show');setTimeout(()=>pop.remove(),450)};
   },()=>{});
 }
 // premium header shadow on scroll
@@ -213,8 +227,10 @@ async function initDash(u){
     try{
       const snap=await get(ref(db,'ticketMessages/'+tid));
       const msgs=Object.values(snap.val()||{}).sort((a,b)=>a.createdAt-b.createdAt);
-      if(msgs.some(m=>m.from==='admin'))return;               // human took over
-      if(msgs.filter(m=>m.from==='agent').length>=5)return;   // cap
+      const lastA=msgs.filter(m=>m.from==='admin').reduce((t,m)=>Math.max(t,m.createdAt||0),0);
+      const lastU=msgs.filter(m=>m.from==='user').reduce((t,m)=>Math.max(t,m.createdAt||0),0);
+      if(lastA&&lastU&&(lastU-lastA)<30*60000)return;         // fresh human convo — stay out
+      if(msgs.filter(m=>m.from==='agent').length>=8)return;   // cap
       if(!greet&&(!msgs.length||msgs[msgs.length-1].from!=='user'))return;
       agentBusy=true;
       const parts=greet?["Hi! I'm your Modulos support assistant \u{1F44B}","I can help with services, pricing, status and timings \u2014 or connect you to our team. What can I help with?"]
