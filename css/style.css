@@ -63,3 +63,21 @@ nav.open{display:flex}.dd>div{position:static;opacity:1;visibility:visible;trans
 .mrow{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line)}.mrow .btn{width:auto;margin:0}
 .chead .btn{margin:0;width:auto}
 @media(max-width:860px){.dgrid{grid-template-columns:1fr}}
+
+/* ===== Chat typing indicator + polish ===== */
+.typing{display:flex;align-items:center;gap:8px;padding:8px 18px;background:var(--bg);border-top:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.typing[hidden]{display:none}
+.tdots{display:inline-flex;gap:4px;align-items:center}
+.tdots i{width:7px;height:7px;border-radius:50%;background:var(--p);opacity:.35;animation:tbounce1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.18s}
+.tdots i:nth-child(3){animation-delay:.36s}
+@keyframes tbounce{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+.typing em{font-style:normal}
+.msgs .b{box-shadow:01px2px rgba(16,24,40,.05);animation:bfade .18s ease}
+@keyframes bfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mrow{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);background:#fff}
+.mrow input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;outline:none}
+.mrow input:focus{border-color:var(--p);box-shadow:0003px rgba(0,71,179,.15)}
+.mrow input:disabled{background:#f4f6fa;color:var(--mut)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.chead small{color:var(--mut)}

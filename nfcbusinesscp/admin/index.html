@@ -40,12 +40,12 @@
         </div>
       </div>
 
-      <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Admin Email (Firebase)</label>
       <div class="relative mb-3">
         <i class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-        <input id="username" type="text" required autocomplete="username" disabled
+        <input id="username" type="email" required autocomplete="email"
           class="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-gray-100"
-          placeholder="Enter username"/>
+          placeholder="admin@modulos.in"/>
       </div>
 
       <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
@@ -59,10 +59,10 @@
         </button>
       </div>
 
-      <label class="block text-sm font-medium text-gray-700 mb-1">GitHub Token</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">GitHub Token <span class="text-gray-400 font-normal">(sirf is session ke liye — kabhi repo me save nahi hota)</span></label>
       <div class="relative mb-4">
         <i class="fa-solid fa-key absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-        <input id="token" type="password" autocomplete="off" disabled
+        <input id="token" type="password" autocomplete="off"
           class="w-full border border-gray-300 rounded-lg pl-9 pr-10 py-2 focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-gray-100 font-mono text-xs"
           placeholder="github_pat_..."/>
         <button type="button" onclick="toggleToken()" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 px-1">
@@ -163,21 +163,29 @@
     </div>
   </div>
 
+<script type="module">
+  // Firebase bridge — main (classic) script ke liye window.ModulosAuth expose karta hai
+  import { auth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from '../../js/firebase-config.js';
+  window.ModulosAuth = { auth, onAuthStateChanged, signInWithEmailAndPassword, signOut };
+</script>
 <script>
 // ==================== CONFIG ====================
 const SESSION_KEY   = 'modulos_admin_session';
 const DB_PATH       = '../../datas/database.json';
 const TEMPLATE_PATH = '../../template.html';
 const BRANCH        = 'main';
+const OWNER         = 'modulosagency-web';   // GitHub owner (public info)
+const REPO          = 'Modulos-Agency-';     // GitHub repo  (public info)
+const ADMIN_EMAIL   = 'admin@modulos.in';    // Firebase: sirf ye verified account login kar sakta hai
 
-let session = null, editingId = null, dbCache = null, templateCache = null;
+let session = null, editingId = null, dbCache = null, templateCache = null, authWatch = false;
 
 // ==================== TOKEN HELPER (SIMPLE) ====================
-// Token ko waise hi return karo jaisa login form / database.json me hai.
-// Kuch add/remove mat karo.
+// Token sirf sessionStorage me rehta hai (login form se aata hai) —
+// database.json repo me KABHI save nahi hota (security fix).
 function getAuthToken() {
   const t = (session && session.token ? session.token : '').trim();
-  if (!t) throw new Error('GitHub token missing hai. Login form me daalo.');
+  if (!t) throw new Error('GitHub token missing hai. Logout karke dobara login karo.');
   return t;
 }
 
@@ -209,9 +217,26 @@ function setTokenSignal(state, text) {
 // ==================== BOOT ====================
 (function boot() {
   const s = sessionStorage.getItem(SESSION_KEY);
-  if (s) { session = JSON.parse(s); showDashboard(); }
+  if (s) { session = JSON.parse(s); watchAuth(); showDashboard(); }
   else   { showLogin(); checkDb(); }
 })();
+
+// Firebase session watch — agar Firebase logout ho jaye to panel bhi lock ho jaye
+function watchAuth() {
+  if (authWatch) return;
+  const tryWatch = () => {
+    if (!window.ModulosAuth) return setTimeout(tryWatch, 100);
+    authWatch = true;
+    ModulosAuth.onAuthStateChanged(ModulosAuth.auth, (u) => {
+      if (!u && session) {
+        sessionStorage.removeItem(SESSION_KEY);
+        session = null; dbCache = null; templateCache = null;
+        showLogin(); checkDb();
+      }
+    });
+  };
+  tryWatch();
+}
 
 function showLogin() {
   document.getElementById('loginScreen').classList.remove('hidden');
@@ -220,12 +245,13 @@ function showLogin() {
 function showDashboard() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('dashboardScreen').classList.remove('hidden');
-  document.getElementById('adminName').textContent = '@' + session.username;
+  document.getElementById('adminName').textContent = session.email || ADMIN_EMAIL;
   loadBusinesses();
 }
 function logout() {
   sessionStorage.removeItem(SESSION_KEY);
   session = null; dbCache = null; templateCache = null;
+  if (window.ModulosAuth) ModulosAuth.signOut(ModulosAuth.auth).catch(() => {});
   showLogin(); checkDb();
 }
 
@@ -278,21 +304,11 @@ async function checkDb() {
     try { db = await res.json(); }
     catch (_) { return setDbStatus('error', 'Invalid JSON', 'database.json me syntax error hai.'); }
 
-    const admin = db && db.admin;
-    if (!admin || typeof admin !== 'object')
-      return setDbStatus('error', 'admin section missing', 'database.json me "admin" object nahi mila.');
-    if (!admin.username || !admin.password)
-      return setDbStatus('error', 'Login fields missing', 'admin.username ya admin.password missing hai.');
+    if (!db || !Array.isArray(db.businesses))
+      return setDbStatus('error', 'Data missing', 'database.json me "businesses" array nahi mila.');
 
-    // Token pre-fill (agar database.json me hai)
-    if (admin.github_token) {
-      document.getElementById('token').value = String(admin.github_token).trim();
-      setTokenSignal('success', 'Token database.json se load ho gaya.');
-    } else {
-      setTokenSignal('idle', 'Token database.json me nahi hai — manually daalo.');
-    }
-
-    setDbStatus('ok', 'Database ready', 'Login karo. Token field bharo agar khali hai.');
+    setTokenSignal('idle', 'Token login form se aayega (session-only).');
+    setDbStatus('ok', 'Database ready', db.businesses.length + ' businesses loaded. Firebase login + GitHub token daalo.');
   } catch (e) {
     setDbStatus('error', 'Unexpected error', e.message);
   }
@@ -319,33 +335,59 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   const errEl = document.getElementById('loginError');
   errEl.classList.add('hidden');
 
-  const username = document.getElementById('username').value.trim();
+  const email    = document.getElementById('username').value.trim();
   const password = document.getElementById('password').value;
   const token    = document.getElementById('token').value.trim();
 
-  if (!username || !password) return loginErr('Username aur password dono daalo');
+  if (!email || !password) return loginErr('Email aur password dono daalo');
   if (!token) return loginErr('GitHub token daalo (github_pat_...)');
 
-  btn.disabled = true; btnTxt.textContent = 'Checking...';
+  btn.disabled = true; btnTxt.textContent = 'Firebase login...';
 
   try {
-    const res = await fetch(DB_PATH + '?t=' + Date.now());
-    if (!res.ok) throw new Error('database.json load fail (' + res.status + ')');
-    const db = await res.json();
-    const admin = db && db.admin;
-    if (!admin) throw new Error('admin section missing');
-    if (username !== admin.username || password !== admin.password)
-      throw new Error('Galat username ya password');
+    // 1) Firebase Auth — sirf verified admin@modulos.in
+    if (!window.ModulosAuth) throw new Error('Firebase load nahi hua. Page refresh karo.');
+    let cred;
+    try {
+      cred = await ModulosAuth.signInWithEmailAndPassword(ModulosAuth.auth, email, password);
+    } catch (fe) {
+      const map = {
+        'auth/invalid-credential': 'Galat email ya password (Firebase).',
+        'auth/user-not-found': 'Ye email registered nahi hai.',
+        'auth/wrong-password': 'Galat password.',
+        'auth/too-many-requests': 'Bahut zyada attempts. Thodi der baad try karo.',
+        'auth/network-request-failed': 'Network error. Internet check karo.'
+      };
+      throw new Error(map[fe.code] || ('Firebase: ' + (fe.message || fe.code)));
+    }
+    const u = cred.user;
+    if (u.email !== ADMIN_EMAIL) {
+      await ModulosAuth.signOut(ModulosAuth.auth);
+      throw new Error('Sirf ' + ADMIN_EMAIL + ' (verified) hi login kar sakta hai.');
+    }
+    await u.reload();
+    if (!u.emailVerified) {
+      await ModulosAuth.signOut(ModulosAuth.auth);
+      throw new Error('Email verified nahi hai. Pehle email verify karo, phir login karo.');
+    }
 
-    // Token: form se lo (agar form khali hai to database se)
-    const finalToken = token || String(admin.github_token || '').trim();
-    if (!finalToken) throw new Error('GitHub token missing');
+    // 2) GitHub token validate (live check — repo readable with Contents:R)
+    btnTxt.textContent = 'Token check...';
+    setTokenSignal('calling', 'Token signal: GitHub repo check ho raha hai...');
+    const check = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}?t=${Date.now()}`,
+      { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+    if (check.status === 401) { setTokenSignal('error', 'Token INVALID (401).'); throw new Error('GitHub token invalid/expired. Naya token banao (Contents: Read & Write).'); }
+    if (check.status === 403) { setTokenSignal('error', 'Permission denied (403).'); throw new Error('Token me Contents: Read & Write permission nahi hai.'); }
+    if (check.status === 404) { setTokenSignal('error', 'Repo not found (404).'); throw new Error(`Repo ${OWNER}/${REPO} token se nahi dikh raha. Owner/repo ya token check karo.`); }
+    if (!check.ok) { setTokenSignal('error', 'GitHub error: ' + check.status); throw new Error('GitHub check fail (' + check.status + ')'); }
+    setTokenSignal('success', 'Token valid — repo access OK.');
 
+    // 3) Session (token sirf browser sessionStorage me — repo me kabhi nahi)
     session = {
-      username: admin.username,
-      token: finalToken,
-      owner: admin.github_owner || 'modulosager',
-      repo:  admin.github_repo  || 'Modulos-Agency-',
+      email: u.email,
+      token: token,
+      owner: OWNER,
+      repo:  REPO,
       loggedInAt: Date.now()
     };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -354,6 +396,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     document.getElementById('password').value = '';
     document.getElementById('token').value = '';
     btnTxt.textContent = 'Login';
+    btn.disabled = false;
+    watchAuth();
     showDashboard();
   } catch (err) {
     loginErr(err.message);
@@ -630,11 +674,15 @@ function renderTemplate(tpl, d) {
 
 // ==================== DELETE ====================
 async function deleteBusiness(id) {
-  if (!confirm('Pakka delete karna hai? Card page GitHub pe reh jayega.')) return;
+  if (!confirm('Pakka delete karna hai? Card page bhi GitHub se delete hoga.')) return;
   try {
     dbCache.businesses = dbCache.businesses.filter(b => String(b.id) !== String(id));
     await githubPutFile('datas/database.json', JSON.stringify(dbCache, null, 2),
-      `Delete business ${id}`);
+      `Delete business ${id} (DB)`);
+    // Generated card page bhi repo se hata do (pehle ye live reh jata tha)
+    try { await githubDeleteFile(`nfcbusinesscp/${id}/index.html`); } catch (fe) {
+      console.warn('Card page delete skipped:', fe.message);
+    }
     renderCards(dbCache.businesses);
   } catch (e) { alert('Delete failed: ' + e.message); }
 }
@@ -697,6 +745,26 @@ async function githubPutFile(path, contentStr, message) {
   }
   setTokenSignal('success', 'Token valid. File create/update ho gayi.');
   return put.json();
+}
+
+async function githubDeleteFile(path) {
+  setTokenSignal('calling', 'Token call ho raha hai: DELETE ' + path);
+  const existing = await githubGetFile(path);
+  if (!existing) { setTokenSignal('idle', 'File pehle se absent thi: ' + path); return; }
+
+  const apiUrl = `https://api.github.com/repos/${session.owner}/${session.repo}/contents/${path}`;
+  const del = await fetch(apiUrl, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${getAuthToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `Delete ${path}`, sha: existing.sha, branch: BRANCH })
+  });
+
+  if (!del.ok) {
+    setTokenSignal('error', 'GitHub DELETE failed: ' + del.status);
+    throw new Error('File delete fail (' + del.status + '): ' + path);
+  }
+  setTokenSignal('success', 'File delete ho gayi: ' + path);
+  return del.json();
 }
 
 // ==================== CARD / QR ====================

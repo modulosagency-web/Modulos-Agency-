@@ -1,7 +1,7 @@
 {
  "rules": {
   "stats": {
-   ".read": "auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true",
+   ".read": true,
    "visitors": {
     ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
    }
@@ -38,7 +38,22 @@
    ".read": "auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true",
    "$id": {
     ".write": "!data.exists() && newData.child('uid').val() === auth.uid && auth.token.email_verified === true",
-    ".validate": "newData.hasChildren(['uid','email','name','message','createdAt']) && newData.child('message').val().length <= 2000"
+    ".validate": "newData.hasChildren(['uid','email','name','message','createdAt']) && newData.child('message').val().length <= 2000",
+    "phone": {
+     ".validate": "newData.isString() && newData.val().length <= 30"
+    },
+    "service": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    }
+   }
+  },
+  "typing": {
+   "$tid": {
+    ".read": "root.child('tickets').child($tid).child('uid').val() === auth.uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+    "$uid": {
+     ".write": "(auth.uid === $uid && root.child('tickets').child($tid).child('uid').val() === auth.uid && auth.token.email_verified === true) || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+     ".validate": "(newData.isNumber() && newData.val() <= now + 5000) || !newData.exists()"
+    }
    }
   },
   "users": {

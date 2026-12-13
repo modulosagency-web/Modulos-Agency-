@@ -1,18 +1,20 @@
 import {auth,db,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,ref,runTransaction,push,set,get,child,update,onValue} from './firebase-config.js';
 const ADMIN='admin@modulos.in',$=s=>document.querySelector(s),page=document.body.dataset.page;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,ok=true)=>{const t=$('#toast');t.textContent=m;t.className='show'+(ok?'':' err');setTimeout(()=>t.className='',3800)};
 const when=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 const cls=s=>s==='resolved'?'done':s==='in-progress'?'progress':'';
-const emsg=c=>({'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'Email already registered. Please login.','auth/weak-password':'Password must be 6+ characters.','auth/too-many-requests':'Too many attempts. Try again later.'}[c]||'Something went wrong. Try again.');
+const emsg=c=>({'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'Email already registered. Please login.','auth/weak-password':'Password must be6+ characters.','auth/too-many-requests':'Too many attempts. Try again later.','auth/invalid-email':'Please enter a valid email address.','auth/network-request-failed':'Network error. Check your connection.'}[c]||'Something went wrong. Try again.');
 let user=null;
 
 $('#menuBtn')?.addEventListener('click',()=>$('#nav').classList.toggle('open'));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
-// Visitor counter (once per browser session)
+// Visitor counter (once per browser session) — rules deploy ke baad chalega; fail silently
 if(page!=='admin'&&!sessionStorage.getItem('mv')){sessionStorage.setItem('mv','1');runTransaction(ref(db,'stats/visitors'),v=>(v||0)+1).catch(()=>{})}
+const lv=$('#liveVisitors');
+if(lv)onValue(ref(db,'stats/visitors'),s=>{lv.textContent=(s.val()||0)+'+'},()=>{const box=lv.closest('div');if(box)box.style.display='none'});
 
 const nextUrl=()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^[\w-]+\.html(\?[\w=&-]*)?(#[\w-]+)?$/.test(n)?n:'dashboard.html'};
 
@@ -28,22 +30,22 @@ document.querySelectorAll('[data-logout]').forEach(b=>b.addEventListener('click'
 // ---------- Contact form (login + verified email required) ----------
 const cf=$('#contactForm');
 cf?.addEventListener('submit',async e=>{
-  e.preventDefault();if(cf.website.value)return;
+  e.preventDefault();if(cf.website&&cf.website.value)return;
   if(!user){toast('Please sign in to send a message.',false);return setTimeout(()=>location.href='login.html?next='+encodeURIComponent('index.html#contact'),1200)}
   await user.reload();
   if(!user.emailVerified){toast('Please verify your email first.',false);return setTimeout(()=>location.href='dashboard.html',1200)}
   await user.getIdToken(true);
   const btn=cf.querySelector('button');btn.disabled=true;
   try{
-    await set(push(ref(db,'contacts')),{uid:user.uid,email:user.email,name:cf.name.value.trim().slice(0,100),phone:cf.phone.value.trim().slice(0,30),message:cf.message.value.trim().slice(0,2000),createdAt:Date.now()});
-    cf.reset();toast('Message sent! We will reply by email within 24 hours.');
+    await set(push(ref(db,'contacts')),{uid:user.uid,email:(cf.email&&cf.email.value.trim())||user.email,name:cf.name.value.trim().slice(0,100),phone:cf.phone?cf.phone.value.trim().slice(0,30):'',service:cf.service?cf.service.value:'general',message:cf.message.value.trim().slice(0,2000),createdAt:Date.now()});
+    cf.reset();toast('Message sent! We will reply by email within24 hours.');
   }catch(err){console.error(err);toast('Could not send: '+(err.code||err.message),false)}
   btn.disabled=false;
 });
 
 // ---------- Login / Register / Email verification ----------
 function loginState(u){
-  const v=$('#vbox'),f=$('#fbox');
+  const v=$('#vbox'),f=$('#fbox');if(!v||!f)return;
   if(!u){v.hidden=true;f.hidden=false;return}
   if(u.emailVerified){location.replace(u.email===ADMIN?'admin.html':nextUrl());return}
   f.hidden=true;v.hidden=false;$('#vmail').textContent=u.email;
@@ -61,7 +63,7 @@ if(af){
       if(mode==='register'){
         const c=await createUserWithEmailAndPassword(auth,af.email.value.trim(),af.password.value);
         await set(ref(db,'users/'+c.user.uid),{name:af.name.value.trim().slice(0,100),email:c.user.email,createdAt:Date.now()});
-        await sendEmailVerification(c.user);toast('Verification link sent to your email.');
+        await sendEmailVerification(c.user);toast('Verification link sent to your email. Check inbox & spam.');
       }else await signInWithEmailAndPassword(auth,af.email.value.trim(),af.password.value);
     }catch(err){toast(emsg(err.code),false)}
     btn.disabled=false;
@@ -71,49 +73,86 @@ if(af){
 }
 
 // ---------- Chat helpers ----------
-function listen(tid,box,viewer){
-  return onValue(ref(db,'ticketMessages/'+tid),s=>{
-    box.innerHTML=Object.values(s.val()||{}).sort((a,b)=>a.createdAt-b.createdAt).map(m=>`<div class="b ${m.from===viewer?'me':''}"><small>${m.from==='admin'?'Modulos Support':'Customer'} &middot; ${esc(when(m.createdAt))}</small>${esc(m.text)}</div>`).join('');
+function listen(tid,box,viewer,typingEl){
+  const un1=onValue(ref(db,'ticketMessages/'+tid),s=>{
+    box.innerHTML=Object.values(s.val()||{}).sort((a,b)=>a.createdAt-b.createdAt).map(m=>`<div class="b ${m.from===viewer?'me':''}"><small>${m.from==='admin'?'Modulos Support':'Customer'} &middot; ${esc(when(m.createdAt))}</small>${esc(m.text)}</div>`).join('')||'<p class="lead" style="align-self:center;margin:auto">No messages yet.</p>';
     box.scrollTop=box.scrollHeight;
-  });
+  },()=>{box.innerHTML='<p class="lead" style="align-self:center;margin:auto">Could not load messages.</p>'});
+  let un2=()=>{};
+  if(typingEl){
+    const role=viewRole(viewer);
+    un2=onValue(ref(db,'typing/'+tid),s=>{
+      const now=Date.now();const v=s.val()||{};
+      const typing=Object.entries(v).some(([uid,t])=>uid!==auth.currentUser?.uid&&typeof t==='number'&&now-t<3500);
+      typingEl.hidden=!typing;
+      if(typing)typingEl.querySelector('em').textContent=role==='admin'?'Customer is typing…':'Modulos Support is typing…';
+    },()=>{typingEl.hidden=true});
+  }
+  return()=>{un1();un2()};
 }
+const viewRole=v=>v==='admin'?'admin':'user';
 const sendMsg=(tid,from,uid,text)=>set(push(ref(db,'ticketMessages/'+tid)),{from,uid,text,createdAt:Date.now()});
+
+// Typing presence: input par heartbeat (throttled), send/blur par clear
+function typingController(tid,uid,role){
+  if(!tid||!uid)return{bind(){},clear(){}};
+  let last=0,pend=null,alive=true;
+  const stamp=ref(db,`typing/${tid}/${uid}`);
+  const poke=()=>{if(!alive)return;const n=Date.now();if(n-last<1200)return;last=n;set(stamp,n).catch(()=>{})};
+  const clear=()=>{alive=false;clearTimeout(pend);set(stamp,null).catch(()=>{})};
+  return{bind(input){
+    input.addEventListener('input',()=>{if(!alive)return;poke();clearTimeout(pend);pend=setTimeout(()=>set(stamp,null).catch(()=>{}),3200)});
+    input.addEventListener('blur',()=>set(stamp,null).catch(()=>{}));
+  },clear};
+}
 
 // ---------- User dashboard ----------
 let dInit=false;
 function initDash(u){
   if(dInit)return;dInit=true;$('#who').textContent=u.email;
   if(!u.emailVerified){
-    $('#vcard').hidden=false;
+    $('#vcard').hidden=false;const vm=$('#vmail');if(vm)vm.textContent=u.email;
     $('#vcheck').onclick=async()=>{await u.reload();if(u.emailVerified){await u.getIdToken(true);location.reload()}else toast('Not verified yet. Click the link in your email.',false)};
     $('#vresend').onclick=()=>sendEmailVerification(u).then(()=>toast('Verification email sent.')).catch(e=>toast(emsg(e.code),false));
     return;
   }
   $('#app').hidden=false;
   const tf=$('#ticketForm'),sv=new URLSearchParams(location.search).get('service');if(sv)tf.service.value=sv;
-  let tickets={},cur=null,unsub=null;
+  let tickets={},cur=null,unsub=null,typC=null;
+  // dual source: userTickets (proper rules) + /tickets filtered by uid (deployed/old rules fallback)
   const list=()=>{const rows=Object.entries(tickets).sort((a,b)=>b[1].createdAt-a[1].createdAt);
     $('#tlist').innerHTML=rows.map(([id,t])=>`<div class="titem ${id===cur?'on':''}" data-id="${esc(id)}"><b>${esc(t.subject)}</b><small>${esc(t.service)} &middot; ${esc(when(t.createdAt))}</small><span class="pill ${cls(t.status)}">${esc(t.status)}</span></div>`).join('')||'<p class="lead">No tickets yet.</p>'};
   const head=()=>{const t=tickets[cur];if(!t)return;$('#ctitle').textContent=t.subject;$('#cmeta').textContent=t.service;
     const s=$('#cstat');s.textContent=t.status;s.className='pill '+cls(t.status);const off=t.status==='resolved';
     $('#msgText').disabled=off;$('#msgText').placeholder=off?'This ticket is resolved':'Type a message…'};
-  const open=id=>{cur=id;tf.hidden=true;$('#chat').hidden=false;unsub&&unsub();unsub=listen(id,$('#msgs'),'user');head();list()};
-  $('#newT').onclick=()=>{cur=null;unsub&&unsub();$('#chat').hidden=true;tf.hidden=false;list()};
+  const open=id=>{cur=id;tf.hidden=true;$('#chat').hidden=false;unsub&&unsub();unsub=listen(id,$('#msgs'),'user',typingEl());head();list();startTyping(id)};
+  const typingEl=()=>document.querySelector('#chat .typing');
+  const startTyping=id=>{typC&&typC.clear();typC=typingController(id,u.uid,'user');const i=$('#msgText');i&&typC.bind(i)};
+  $('#newT').onclick=()=>{cur=null;unsub&&unsub();typC&&typC.clear();$('#chat').hidden=true;tf.hidden=false;list()};
   $('#tlist').onclick=e=>{const el=e.target.closest('.titem');el&&open(el.dataset.id)};
-  onValue(ref(db,'userTickets/'+u.uid),s=>{tickets=s.val()||{};list();head()});
+  onValue(ref(db,'userTickets/'+u.uid),s=>{if(s.exists())Object.assign(tickets,s.val()||{});list();head()},()=>{/* deployed rules me denied — fallback se aayega */});
+  onValue(ref(db,'tickets'),s=>{
+    const all=s.val()||{};
+    for(const[id,t]of Object.entries(all))if(t.uid===u.uid)tickets[id]=t;
+    list();head();
+  },()=>{/* proper rules me user ko collection read nahi — userTickets se aayega */});
   tf.onsubmit=async e=>{
     e.preventDefault();const btn=tf.querySelector('button');btn.disabled=true;
     const id=push(ref(db,'tickets')).key,now=Date.now(),service=tf.service.value,subject=tf.subject.value.trim().slice(0,120),description=tf.description.value.trim().slice(0,3000);
+    const tkt={uid:u.uid,email:u.email,service,subject,description,status:'open',createdAt:now};
+    const uTkt={service,subject,status:'open',createdAt:now};
     try{
       await u.getIdToken(true);
-      await update(ref(db),{['tickets/'+id]:{uid:u.uid,email:u.email,service,subject,description,status:'open',createdAt:now},[`userTickets/${u.uid}/${id}`]:{service,subject,status:'open',createdAt:now}});
-      await sendMsg(id,'user',u.uid,description);
-      tf.reset();toast('Ticket raised! You can chat with us here.');open(id);
+      try{await update(ref(db),{['tickets/'+id]:tkt,[`userTickets/${u.uid}/${id}`]:uTkt})}
+      catch(err){if(err.code==='PERMISSION_DENIED')await set(ref(db,'tickets/'+id),tkt);else throw err}
+      try{await sendMsg(id,'user',u.uid,description)}catch(err){console.warn('first message failed:',err)}
+      tickets[id]=tkt;tf.reset();toast('Ticket raised! You can chat with us here.');open(id);
     }catch(err){console.error('Ticket error:',err);toast('Could not raise ticket: '+(err.code||err.message),false)}
     btn.disabled=false;
   };
   $('#msgForm').onsubmit=async e=>{
     e.preventDefault();const i=$('#msgText'),text=i.value.trim();if(!text||!cur)return;i.value='';
+    typC&&typC.clear();
     try{await sendMsg(cur,'user',u.uid,text)}catch(err){console.error(err);toast('Message not sent: '+(err.code||err.message),false);i.value=text}
   };
 }
@@ -126,8 +165,8 @@ function initAdmin(u){
   if(!u)return;
   if(u.email!==ADMIN||!u.emailVerified){dn.hidden=false;return}
   pn.hidden=false;if(aInit)return;aInit=true;
-  let tickets={},cur=null,unsub=null;
-  onValue(ref(db,'stats/visitors'),s=>$('#sv').textContent=s.val()||0);
+  let tickets={},cur=null,unsub=null,typC=null;
+  onValue(ref(db,'stats/visitors'),s=>$('#sv').textContent=s.val()||0,()=>{});
   document.querySelectorAll('.tabs button[data-v]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
     ['tv','mv'].forEach(id=>$('#'+id).hidden=id!==b.dataset.v)});
@@ -136,19 +175,22 @@ function initAdmin(u){
     $('#tlist').innerHTML=rows.map(([id,t])=>`<div class="titem ${id===cur?'on':''}" data-id="${esc(id)}"><b>${esc(t.subject)}</b><small>${esc(t.email)} &middot; ${esc(t.service)}</small><span class="pill ${cls(t.status)}">${esc(t.status)}</span></div>`).join('')||'<p class="lead">No tickets yet.</p>'};
   const head=()=>{const t=tickets[cur];if(!t)return;$('#ctitle').textContent=t.subject;$('#cmeta').textContent=t.email+' · '+t.service;
     const s=$('#cstat');s.textContent=t.status;s.className='pill '+cls(t.status);$('#resolveBtn').textContent=t.status==='resolved'?'Reopen':'Mark resolved'};
-  const setStatus=(id,st)=>update(ref(db),{[`tickets/${id}/status`]:st,[`userTickets/${tickets[id].uid}/${id}/status`]:st});
-  onValue(ref(db,'tickets'),s=>{tickets=s.val()||{};list();head()});
-  $('#tlist').onclick=e=>{const el=e.target.closest('.titem');if(!el)return;cur=el.dataset.id;$('#chat').hidden=false;unsub&&unsub();unsub=listen(cur,$('#msgs'),'admin');head();list()};
+  const setStatus=(id,st)=>update(ref(db),{[`tickets/${id}/status`]:st,[`userTickets/${tickets[id].uid}/${id}/status`]:st})
+    .catch(err=>{if(err.code==='PERMISSION_DENIED')return update(ref(db),{[`tickets/${id}/status`]:st});throw err});
+  onValue(ref(db,'tickets'),s=>{tickets=s.val()||{};list();head()},()=>{});
+  $('#tlist').onclick=e=>{const el=e.target.closest('.titem');if(!el)return;cur=el.dataset.id;$('#chat').hidden=false;unsub&&unsub();unsub=listen(cur,$('#msgs'),'admin',document.querySelector('#chat .typing'));head();list();
+    typC&&typC.clear();typC=typingController(cur,u.uid,'admin');const i=$('#msgText');i&&typC.bind(i)};
   $('#resolveBtn').onclick=()=>setStatus(cur,tickets[cur].status==='resolved'?'open':'resolved').then(()=>toast('Status updated.')).catch(()=>toast('Update failed.',false));
   $('#msgForm').onsubmit=async e=>{
     e.preventDefault();const i=$('#msgText'),text=i.value.trim();if(!text||!cur)return;i.value='';
+    typC&&typC.clear();
     try{await sendMsg(cur,'admin',u.uid,text);if(tickets[cur].status==='open')await setStatus(cur,'in-progress')}
     catch(err){console.error(err);toast('Message not sent: '+(err.code||err.message),false);i.value=text}
   };
   onValue(ref(db,'contacts'),s=>{
     const rows=Object.values(s.val()||{}).sort((a,b)=>b.createdAt-a.createdAt);$('#sc').textContent=rows.length;
-    $('#mrows').innerHTML=rows.map(r=>`<tr><td>${esc(when(r.createdAt))}</td><td><b>${esc(r.name)}</b><br><a href="mailto:${esc(r.email)}">${esc(r.email)}</a><br>${esc(r.phone)}</td><td>${esc(r.message)}</td></tr>`).join('')||'<tr><td colspan="3">No messages yet.</td></tr>';
-  });
+    $('#mrows').innerHTML=rows.map(r=>`<tr><td>${esc(when(r.createdAt))}</td><td><b>${esc(r.name)}</b><br><a href="mailto:${esc(r.email)}">${esc(r.email)}</a><br>${esc(r.phone||'')}</td><td>${esc(r.message)}</td></tr>`).join('')||'<tr><td colspan="3">No messages yet.</td></tr>';
+  },()=>{});
 }
 const af2=$('#adminForm');
 af2?.addEventListener('submit',async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,af2.email.value.trim(),af2.password.value)}catch(err){toast(emsg(err.code),false)}});
