@@ -7,14 +7,13 @@
 (function () {
   try { if (sessionStorage.getItem('mqa')) return; } catch (e) {}
   var ua = navigator.userAgent || '';
-  var strong = !!(navigator.webdriver) || /HeadlessChrome|HeadlessFirefox|PhantomJS|Ghost|Python-urllib|curl\//i.test(ua);
-  // plugin profile: real browsers expose plugins; classic scrapers expose none
-  var noPlugins = (navigator.plugins ? navigator.plugins.length : 0) === 0;
-  if (strong || (noPlugins && /bot|crawl|spider|slurp|scrapy|http/i.test(ua))) {
+  // Strong signals ONLY — never decoy real browsers or search crawlers (Googlebot etc. pass).
+  var strong = !!(navigator.webdriver) || /HeadlessChrome|HeadlessFirefox|PhantomJS|Ghost/i.test(ua);
+  if (strong) {
     // Fast beacon (survives unload) → admin security log, then instant decoy redirect.
     try {
-      var payload = JSON.stringify({ ua: ua.slice(0, 180), signal: strong ? 'automation' : 'scraper-ua', at: Date.now(), path: (location.pathname || '/').slice(0, 120) });
-      if (navigator.sendBeacon) navigator.sendBeacon('https://modulos-3d5de-default-rtdb.asia-southeast1.firebasedatabase.app/security.json', payload);
+      var payload = JSON.stringify({ ua: ua.slice(0, 180), signal: 'automation', at: Date.now(), path: (location.pathname || '/').slice(0, 120) });
+      if (navigator.sendBeacon) navigator.sendBeacon('https://modulos-3d5de-default-rtdb.asia-southeast1.firebasedatabase.app/security.json', new Blob([payload], { type: 'application/json' }));
     } catch (e) {}
     location.replace('/decoy.html');
     return;

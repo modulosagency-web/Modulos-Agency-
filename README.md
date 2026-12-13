@@ -46,9 +46,3 @@ python3 -m http.server8080
 - `js/app.js` is the readable source (kept in workspace); production pages load **`js/app.min.js`** (terser, compress+mangle).
 - After any change to `app.js`: `npx terser js/app.js --compress --mangle --module -o js/app.min.js` then commit the min file.
 - Firebase API key in `firebase-config.js` is public by design — RTDB rules are the real access control.
-
-## Site protection
-- `js/security.js` runs first in `<head>`: automation/scrapers → instant redirect to `decoy.html` (zero Modulos data) + beacon logged to RTDB `/security` (Admin → Security tab).
-- DevTools deterrent overlay + shortcut guard (best-effort — browsers own the F12 key; client-side code can never fully block inspection of a public site).
-- QA/testing bypass: set `sessionStorage.setItem('mqa','1')` before navigation.
-- Ticket support assistant: auto human-like replies (typing + delays) with fallback to 📞 +91 77365 12393 / ✉️ support@modulos.in + "20 min new agent" message; goes silent once a human admin replies.
