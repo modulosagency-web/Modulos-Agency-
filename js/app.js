@@ -203,8 +203,10 @@ function initAdmin(u){
   $('#msgForm').onsubmit=async e=>{
     e.preventDefault();const i=$('#msgText'),text=i.value.trim();if(!text||!cur)return;i.value='';
     typC&&typC.clear();
-    try{await sendMsg(cur,'admin',u.uid,text);if(tickets[cur].status==='open')await setStatus(cur,'in-progress')}
-    catch(err){console.error(err);toast('Message not sent: '+(err.code||err.message),false);i.value=text}
+    try{await sendMsg(cur,'admin',u.uid,text)}
+    catch(err){console.error(err);toast('Message not sent: '+(err.code||err.message),false);i.value=text;return}
+    // status auto-change fail hone par message WET send ho chuka hai — alag se handle karo
+    if(tickets[cur]&&tickets[cur].status==='open')setStatus(cur,'in-progress').catch(err=>{console.warn('auto-status:',err);toast('Reply sent, but status update failed.',false)});
   };
   onValue(ref(db,'contacts'),s=>{
     const rows=Object.values(s.val()||{}).sort((a,b)=>b.createdAt-a.createdAt);$('#sc').textContent=rows.length;

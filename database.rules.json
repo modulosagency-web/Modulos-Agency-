@@ -14,7 +14,7 @@
     "status": {
      ".validate": "newData.val() === 'open' || newData.val() === 'in-progress' || newData.val() === 'resolved'"
     },
-    ".validate": "newData.hasChildren(['uid','email','service','subject','description','status','createdAt']) && newData.child('email').val() === auth.token.email && newData.child('subject').val().length <= 120 && newData.child('description').val().length <= 3000"
+    ".validate": "newData.hasChildren(['uid','email','service','subject','description','status','createdAt']) && (newData.child('email').val() === auth.token.email || auth.token.email === 'admin@modulos.in') && newData.child('subject').val().length <= 120 && newData.child('description').val().length <= 3000"
    }
   },
   "userTickets": {
@@ -57,12 +57,14 @@
    }
   },
   "users": {
+   ".read": "(auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
    "$uid": {
     ".read": "auth.uid === $uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
     ".write": "auth.uid === $uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)"
    }
   },
   "suspend": {
+   ".read": "(auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
    "$uid": {
     ".read": "auth.uid === $uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
     ".write": "(auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
