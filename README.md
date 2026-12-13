@@ -41,3 +41,8 @@ The site code is complete, but the **live Firebase project still runs old databa
 python3 -m http.server8080
 # open http://localhost:8080
 ```
+
+## Build / security note
+- `js/app.js` is the readable source (kept in workspace); production pages load **`js/app.min.js`** (terser, compress+mangle).
+- After any change to `app.js`: `npx terser js/app.js --compress --mangle --module -o js/app.min.js` then commit the min file.
+- Firebase API key in `firebase-config.js` is public by design — RTDB rules are the real access control.
