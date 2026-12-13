@@ -71,11 +71,12 @@ if(af){
   $('#vcheck').onclick=async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);loginState(auth.currentUser)}else toast('Not verified yet. Click the link in your email.',false)};
   $('#vresend').onclick=()=>sendEmailVerification(auth.currentUser).then(()=>toast('Verification email sent.')).catch(e=>toast(emsg(e.code),false));
 }
-// Forgot password → reset link on email
+// Forgot password → reset link on email (login.html + admin.html dono par)
 $('#forgot')?.addEventListener('click',async e=>{
   e.preventDefault();
-  const em=af.email.value.trim();
-  if(!em){toast('Enter your email first, then click Forgot password.',false);af.email.focus();return}
+  const form=af||af2;
+  const em=form&&form.email?(form.email.value||'').trim():'';
+  if(!em){toast('Enter your email first, then click Forgot password.',false);form&&form.email&&form.email.focus();return}
   try{await sendPasswordResetEmail(auth,em);toast('Password reset link sent to your email. Check inbox & spam.')}
   catch(err){toast(emsg(err.code),false)}
 });
