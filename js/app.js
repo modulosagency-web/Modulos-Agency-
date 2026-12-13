@@ -17,8 +17,9 @@ const lv=$('#liveVisitors');
 if(lv)onValue(ref(db,'stats/visitors'),s=>{lv.textContent=(s.val()||0)+'+'},()=>{const box=lv.closest('div');if(box)box.style.display='none'});
 
 // ---------- Announcement bar (offers / notices from admin) ----------
-if(page!=='admin'&&page!=='dashboard'&&!sessionStorage.getItem('annHide')){
-  const bar=document.createElement('div');bar.className='annbar';bar.hidden=true;document.body.prepend(bar);
+if(page!=='admin'){
+  const zone=document.createElement('div');zone.className='topzone';document.body.prepend(zone);
+  const bar=document.createElement('div');bar.className='annbar';bar.hidden=true;if(page!=='dashboard'&&!sessionStorage.getItem('annHide'))zone.appendChild(bar);
   let items=[],idx=0,timer=null;
   const paint=()=>{
     if(!items.length){bar.hidden=true;return}
@@ -28,9 +29,26 @@ if(page!=='admin'&&page!=='dashboard'&&!sessionStorage.getItem('annHide')){
     bar.querySelector('.aclose').onclick=()=>{sessionStorage.setItem('annHide','1');bar.remove();clearInterval(timer)};
   };
   onValue(ref(db,'announcements'),s=>{
-    items=Object.values(s.val()||{}).filter(a=>a&&a.active!==false).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const all=Object.values(s.val()||{}).filter(a=>a&&a.active!==false).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    items=all.filter(a=>a.type!=='banner');
     idx=0;paint();clearInterval(timer);
     if(items.length>1)timer=setInterval(()=>{idx=(idx+1)%items.length;paint()},6000);
+    // ----300x250 banner ad (image/video + click-through redirect) ----
+    if(!sessionStorage.getItem('adHide')&&!zone.querySelector('.adwrap')){
+      const ad=all.find(a=>a.type==='banner'&&/^https?:\/\//i.test(a.media||''));
+      if(ad){
+        const href=/^https?:\/\//i.test(ad.link||'')?ad.link:'#';
+        const media=/^https?:\/\//i.test(ad.media||'')?ad.media:'';
+        const isVid=/\.(mp4|webm|ogg)(\?|$)/i.test(media);
+        const creative=isVid
+          ?`<video src="${esc(media)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(ad.text||'Advertisement')}"></video>`
+          :`<img src="${esc(media)}" alt="${esc(ad.text||'Advertisement')}" loading="lazy">`;
+        const wrap=document.createElement('div');wrap.className='adwrap';
+        wrap.innerHTML=`<span class="adlbl">Advertisement</span><a class="adbox" href="${esc(href)}" target="_blank" rel="noopener sponsored">${creative}</a><button class="adclose" aria-label="Close ad">&times;</button>`;
+        zone.appendChild(wrap);
+        wrap.querySelector('.adclose').onclick=()=>{sessionStorage.setItem('adHide','1');wrap.remove()};
+      }
+    }
   },()=>{});
 }
 // ---------- Floating announcement popup (dashboard) ----------
@@ -141,6 +159,9 @@ $('#forgot')?.addEventListener('click',async e=>{
   try{await sendPasswordResetEmail(auth,em);toast('Password reset link sent to your email. Check inbox & spam.')}
   catch(err){toast(emsg(err.code),false)}
 });
+
+// Announcement form: show banner fields only when Type = Banner ad (top-level, auth-independent UI)
+$('#antype')?.addEventListener('change',()=>{const r=$('#adRow');if(r)r.hidden=$('#antype').value!=='banner'});
 
 // ---------- Chat helpers ----------
 function listen(tid,box,viewer,typingEl){
@@ -336,12 +357,18 @@ function initAdmin(u){
   let anns={};
   const renderAnn=()=>{
     $('#anrows').innerHTML=Object.entries(anns).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)).map(([id,a])=>
-      `<tr><td>${esc(a.text)}</td><td><span class="pill ${a.active!==false?'done':'blocked'}">${a.active!==false?'Visible':'Hidden'}</span></td><td><button class="btn sm o" data-antoggle="${esc(id)}">${a.active!==false?'Hide':'Show'}</button> <button class="btn sm o" data-andel="${esc(id)}">Delete</button></td></tr>`).join('')
+      `<tr><td>${esc(a.text)}${a.type==='banner'?` <span class="pill progress">300×250 ad</span>`:''}${a.link?`<br><small style="color:var(--mut);word-break:break-all">${esc(a.link)}</small>`:''}</td><td><span class="pill ${a.active!==false?'done':'blocked'}">${a.active!==false?'Visible':'Hidden'}</span></td><td><button class="btn sm o" data-antoggle="${esc(id)}">${a.active!==false?'Hide':'Show'}</button> <button class="btn sm o" data-andel="${esc(id)}">Delete</button></td></tr>`).join('')
       ||'<tr><td colspan="3">No announcements yet.</td></tr>'};
   onValue(ref(db,'announcements'),s=>{anns=s.val()||{};renderAnn()},()=>{});
   $('#annForm')?.addEventListener('submit',async e=>{
     e.preventDefault();const tx=$('#antx');const text=tx.value.trim();if(!text)return;
-    try{await push(ref(db,'announcements'),{text:text.slice(0,240),active:$('#anon').checked,createdAt:Date.now()});tx.value='';toast('Announcement published.')}
+    const type=$('#antype')?$('#antype').value:'text';
+    const media=$('#admedia')?$('#admedia').value.trim():'';
+    const link=$('#adlink')?$('#adlink').value.trim():'';
+    if(type==='banner'&&(!/^https?:\/\//i.test(media)||!/^https?:\/\//i.test(link))){toast('Banner needs valid creative URL + link (https://…)',false);return}
+    const rec={text:text.slice(0,240),type,active:$('#anon').checked,createdAt:Date.now()};
+    if(type==='banner'){rec.media=media.slice(0,500);rec.link=link.slice(0,500)}
+    try{await push(ref(db,'announcements'),rec);tx.value='';if($('#admedia'))$('#admedia').value='';if($('#adlink'))$('#adlink').value='';toast(type==='banner'?'Banner ad published.':'Announcement published.')}
     catch(err){toast('Publish failed: '+(err.code||err.message),false)}});
   $('#anrows').onclick=async e=>{
     const tg=e.target.closest('[data-antoggle]'),dl=e.target.closest('[data-andel]');
