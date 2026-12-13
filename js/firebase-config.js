@@ -23,4 +23,4 @@ const db = getDatabase(app);
 let analytics = null;
 isSupported().then(ok => { if (ok) analytics = getAnalytics(app); }).catch(() => {});
 
-export { app, auth, db, analytics, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, ref, runTransaction, push, set, get, child, update, onValue };
+export { app, auth, db, analytics, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, ref, runTransaction, push, set, get, child, update, onValue };

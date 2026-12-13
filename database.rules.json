@@ -10,7 +10,7 @@
    ".read": "auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true",
    "$id": {
     ".read": "data.child('uid').val() === auth.uid",
-    ".write": "(!data.exists() && newData.child('uid').val() === auth.uid && auth.token.email_verified === true) || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+    ".write": "(!data.exists() && newData.child('uid').val() === auth.uid && auth.token.email_verified === true && !root.child('suspend').child(auth.uid).val()) || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
     "status": {
      ".validate": "newData.val() === 'open' || newData.val() === 'in-progress' || newData.val() === 'resolved'"
     },
@@ -29,7 +29,7 @@
    "$tid": {
     ".read": "root.child('tickets').child($tid).child('uid').val() === auth.uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
     "$mid": {
-     ".write": "!data.exists() && newData.exists() && ((root.child('tickets').child($tid).child('uid').val() === auth.uid && root.child('tickets').child($tid).child('status').val() !== 'resolved' && auth.token.email_verified === true) || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true))",
+     ".write": "!data.exists() && newData.exists() && ((root.child('tickets').child($tid).child('uid').val() === auth.uid && root.child('tickets').child($tid).child('status').val() !== 'resolved' && auth.token.email_verified === true && !root.child('suspend').child(auth.uid).val()) || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true))",
      ".validate": "newData.hasChildren(['from','uid','text','createdAt']) && newData.child('uid').val() === auth.uid && newData.child('text').val().length <= 2000 && (newData.child('from').val() === 'user' || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true))"
     }
    }
@@ -58,8 +58,22 @@
   },
   "users": {
    "$uid": {
-    ".read": "auth.uid === $uid",
-    ".write": "auth.uid === $uid"
+    ".read": "auth.uid === $uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+    ".write": "auth.uid === $uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)"
+   }
+  },
+  "suspend": {
+   "$uid": {
+    ".read": "auth.uid === $uid || (auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+    ".write": "(auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+    ".validate": "newData.isBoolean() || !newData.exists()"
+   }
+  },
+  "logins": {
+   ".read": "(auth.token.email === 'admin@modulos.in' && auth.token.email_verified === true)",
+   "$id": {
+    ".write": "auth.token.email_verified === true && newData.child('uid').val() === auth.uid",
+    ".validate": "newData.hasChildren(['uid','email','at']) && newData.child('email').val() === auth.token.email && newData.child('at').isNumber()"
    }
   }
  }

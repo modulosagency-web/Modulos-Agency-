@@ -25,7 +25,13 @@ onAuthStateChanged(auth,u=>{
   if(page==='dashboard')u?initDash(u):location.replace('login.html?next='+encodeURIComponent('dashboard.html'+location.search));
   if(page==='admin')initAdmin(u);
 });
-document.querySelectorAll('[data-logout]').forEach(b=>b.addEventListener('click',async()=>{await signOut(auth);location.href='index.html'}));
+document.querySelectorAll('[data-logout]').forEach(b=>b.addEventListener('click',async()=>{try{await signOut(auth)}finally{location.href='index.html'}}));
+
+// Login activity tracking (admin dashboard ke liye)
+const trackLogin=async u=>{
+  try{await update(ref(db),{[`users/${u.uid}/lastLoginAt`]:Date.now(),[`users/${u.uid}/email`]:u.email})}catch(e){console.warn('track profile',e)}
+  try{await push(ref(db,'logins'),{uid:u.uid,email:u.email,at:Date.now()})}catch(e){console.warn('track login',e)}
+};
 
 // ---------- Contact form (login + verified email required) ----------
 const cf=$('#contactForm');
@@ -34,6 +40,7 @@ cf?.addEventListener('submit',async e=>{
   if(!user){toast('Please sign in to send a message.',false);return setTimeout(()=>location.href='login.html?next='+encodeURIComponent('index.html#contact'),1200)}
   await user.reload();
   if(!user.emailVerified){toast('Please verify your email first.',false);return setTimeout(()=>location.href='dashboard.html',1200)}
+  try{const sus=await get(ref(db,'suspend/'+user.uid));if(sus.val()===true){toast('Your account is suspended. Contact support@modulos.in.',false);return}}catch(e){}
   await user.getIdToken(true);
   const btn=cf.querySelector('button');btn.disabled=true;
   try{
@@ -62,9 +69,10 @@ if(af){
     try{
       if(mode==='register'){
         const c=await createUserWithEmailAndPassword(auth,af.email.value.trim(),af.password.value);
-        await set(ref(db,'users/'+c.user.uid),{name:af.name.value.trim().slice(0,100),email:c.user.email,createdAt:Date.now()});
+        await set(ref(db,'users/'+c.user.uid),{name:af.name.value.trim().slice(0,100),email:c.user.email,createdAt:Date.now(),lastLoginAt:Date.now()});
+        await trackLogin(c.user);
         await sendEmailVerification(c.user);toast('Verification link sent to your email. Check inbox & spam.');
-      }else await signInWithEmailAndPassword(auth,af.email.value.trim(),af.password.value);
+      }else{const c=await signInWithEmailAndPassword(auth,af.email.value.trim(),af.password.value);await trackLogin(c.user)}
     }catch(err){toast(emsg(err.code),false)}
     btn.disabled=false;
   });
@@ -117,7 +125,7 @@ function typingController(tid,uid,role){
 
 // ---------- User dashboard ----------
 let dInit=false;
-function initDash(u){
+async function initDash(u){
   if(dInit)return;dInit=true;$('#who').textContent=u.email;
   if(!u.emailVerified){
     $('#vcard').hidden=false;const vm=$('#vmail');if(vm)vm.textContent=u.email;
@@ -125,6 +133,8 @@ function initDash(u){
     $('#vresend').onclick=()=>sendEmailVerification(u).then(()=>toast('Verification email sent.')).catch(e=>toast(emsg(e.code),false));
     return;
   }
+  // Suspended account check — admin block kiya toh ticket UI band
+  try{const sus=await get(ref(db,'suspend/'+u.uid));if(sus.val()===true){$('#suspended').hidden=false;return}}catch(e){console.warn('suspend check',e)}
   $('#app').hidden=false;
   const tf=$('#ticketForm'),sv=new URLSearchParams(location.search).get('service');if(sv)tf.service.value=sv;
   let tickets={},cur=null,unsub=null,typC=null;
@@ -172,13 +182,13 @@ function initAdmin(u){
   const al=$('#alogin'),dn=$('#denied'),pn=$('#panel');
   al.hidden=!!u;dn.hidden=true;pn.hidden=true;
   if(!u)return;
-  if(u.email!==ADMIN||!u.emailVerified){dn.hidden=false;return}
+  if(u.email!==ADMIN||!u.emailVerified){dn.hidden=false;const w=$('#deniedWho');if(w)w.textContent='Currently logged in as: '+(u.email||'');return}
   pn.hidden=false;if(aInit)return;aInit=true;
   let tickets={},cur=null,unsub=null,typC=null;
   onValue(ref(db,'stats/visitors'),s=>$('#sv').textContent=s.val()||0,()=>{});
   document.querySelectorAll('.tabs button[data-v]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-    ['tv','mv'].forEach(id=>$('#'+id).hidden=id!==b.dataset.v)});
+    ['tv','mv','uv'].forEach(id=>$('#'+id).hidden=id!==b.dataset.v)});
   const list=()=>{const rows=Object.entries(tickets).sort((a,b)=>b[1].createdAt-a[1].createdAt);
     $('#st').textContent=rows.length;$('#so').textContent=rows.filter(r=>r[1].status!=='resolved').length;
     $('#tlist').innerHTML=rows.map(([id,t])=>`<div class="titem ${id===cur?'on':''}" data-id="${esc(id)}"><b>${esc(t.subject)}</b><small>${esc(t.email)} &middot; ${esc(t.service)}</small><span class="pill ${cls(t.status)}">${esc(t.status)}</span></div>`).join('')||'<p class="lead">No tickets yet.</p>'};
@@ -200,6 +210,29 @@ function initAdmin(u){
     const rows=Object.values(s.val()||{}).sort((a,b)=>b.createdAt-a.createdAt);$('#sc').textContent=rows.length;
     $('#mrows').innerHTML=rows.map(r=>`<tr><td>${esc(when(r.createdAt))}</td><td><b>${esc(r.name)}</b><br><a href="mailto:${esc(r.email)}">${esc(r.email)}</a><br>${esc(r.phone||'')}</td><td>${esc(r.message)}</td></tr>`).join('')||'<tr><td colspan="3">No messages yet.</td></tr>';
   },()=>{});
+  // ---------- Users & Logins (registered users, last login, block/unblock) ----------
+  let profiles={},susp={};
+  const renderUsers=()=>{
+    $('#su').textContent=Object.keys(profiles).length;
+    $('#urows').innerHTML=Object.entries(profiles).map(([uid,u])=>{
+      const blocked=susp[uid]===true;
+      return `<tr><td><b>${esc(u.name||'—')}</b><br><a href="mailto:${esc(u.email||'')}">${esc(u.email||'')}</a></td><td>${u.createdAt?esc(when(u.createdAt)):'—'}</td><td>${u.lastLoginAt?esc(when(u.lastLoginAt)):'—'}</td><td><span class="pill ${blocked?'blocked':'done'}">${blocked?'Blocked':'Active'}</span> <button class="btn sm o" data-block="${esc(uid)}">${blocked?'Unblock':'Block'}</button></td></tr>`;
+    }).join('')||'<tr><td colspan="4">No users yet.</td></tr>';
+  };
+  onValue(ref(db,'users'),s=>{profiles=s.val()||{};renderUsers()},()=>{});
+  onValue(ref(db,'suspend'),s=>{susp=s.val()||{};renderUsers()},()=>{});
+  onValue(ref(db,'logins'),s=>{
+    const rows=Object.values(s.val()||{}).sort((a,b)=>b.at-a.at).slice(0,50);
+    $('#lrows').innerHTML=rows.map(r=>`<tr><td>${esc(when(r.at))}</td><td>${esc(r.email)}</td></tr>`).join('')||'<tr><td colspan="2">No logins yet.</td></tr>';
+  },()=>{});
+  $('#urows').onclick=async e=>{
+    const btn=e.target.closest('[data-block]');if(!btn)return;
+    const uid=btn.dataset.block,blocked=susp[uid]===true;
+    btn.disabled=true;
+    try{await set(ref(db,'suspend/'+uid),!blocked);toast(blocked?'User unblocked.':'User blocked. Ticket/chat ab band.',!blocked?true:true)}
+    catch(err){toast('Action failed: '+(err.code||err.message),false)}
+    btn.disabled=false;
+  };
 }
 const af2=$('#adminForm');
-af2?.addEventListener('submit',async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,af2.email.value.trim(),af2.password.value)}catch(err){toast(emsg(err.code),false)}});
+af2?.addEventListener('submit',async e=>{e.preventDefault();try{const c=await signInWithEmailAndPassword(auth,af2.email.value.trim(),af2.password.value);await trackLogin(c.user)}catch(err){toast(emsg(err.code),false)}});

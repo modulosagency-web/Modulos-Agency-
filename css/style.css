@@ -81,3 +81,10 @@ nav.open{display:flex}.dd>div{position:static;opacity:1;visibility:visible;trans
 .mrow input:disabled{background:#f4f6fa;color:var(--mut)}
 .chead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
 .chead small{color:var(--mut)}
+
+/* ===== Admin: users & logins ===== */
+.pill.blocked{background:#fde8e8;color:#b42318}
+.tbl table{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:middle}
+.tbl th{color:var(--mut);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+#uv .btn.sm{padding:5px 12px;font-size:.8rem}
