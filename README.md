@@ -1,48 +1,42 @@
-# Modulos Agency — Complete Website
+# MODULOS — An Independent Digital Company
 
-Official site for **modulos.in** — services, client dashboard (project tickets), admin panel, contact, and the NFC business-card panel.
+Website source for **modulos.in**. This is the latest public GitHub repository snapshot with the MODULOS identity refresh merged on top. The existing service pages, client portal, admin panel, Firebase integration, blog/careers pages, and NFC business-card panel are retained.
 
-## What's inside
+## Project map
+
 | Path | Purpose |
 |---|---|
-| `index.html` + service pages | Marketing site (Home, Services, Contact) |
-| `login.html` | Client portal — register / login / email verification |
-| `dashboard.html` | User side — raise project **tickets**, chat with support |
-| `admin.html` | Admin (`admin@modulos.in`) — all tickets, replies, contact messages, stats |
-| `js/app.js` | All app logic (auth, tickets, chat, **typing indicator**, fallbacks) |
-| `js/firebase-config.js` | Firebase Auth + Realtime Database config |
-| `database.rules.json` | **RTDB security rules (source of truth — must be deployed)** |
-| `nfcbusinesscp/` | NFC business-card admin panel |
-| `scripts/helpers.js` | GitHub Actions helper for NFC panel |
-| `datas/` | NFC businesses data |
+| `index.html`, `about.html`, `work.html`, `contact.html` | Name-first company website |
+| `development.html` and other service pages | Published service catalogue |
+| `login.html`, `dashboard.html`, `admin.html` | Existing client and administration flows |
+| `js/app.js`, `js/app.min.js` | Shared application logic and generated minified bundle |
+| `js/firebase-config.js`, `database.rules.json` | Firebase client configuration and RTDB rules source |
+| `nfcbusinesscp/`, `datas/` | NFC business-card panel and data |
+| `assets/brand/` | Logos, fonts, film, social assets, presentation and email signature |
+| `outputs/brand_refresh_qa/` | Baseline merge QA, current follow-up QA and defensive security review |
+| `scripts/` | Existing NFC helper and brand build/metadata scripts |
 
-## ⚠️ One-time Firebase setup (2 minutes — required for tickets to work)
+## Brand system
 
-The site code is complete, but the **live Firebase project still runs old database rules**, so ticket create/list and the visitor counter fail with `permission_denied`.
-
-1. **Deploy RTDB rules**
-   - Firebase Console → your project → **Realtime Database → ⋮ → Rules**
-   - Select everything, paste the **entire contents of [`database.rules.json`](database.rules.json)**
-   - Click **Publish**
-2. **(Recommended) Auth → Settings → Authorized domains → Add `modulos.in`**
-   - Lets verification/reset links return straight to the site
-3. Re-test: register → verify email → dashboard → **Raise ticket** → admin replies.
-
-## Features
-- Email/password auth with **email verification** gate
-- Project tickets: service, subject, description → chat thread
-- Admin dashboard: tickets, status (open / in-progress / resolved), contact messages, visitor stats
-- **Live typing indicator** (both sides), Enter-to-send, animated bubbles
-- Works even before rules deploy (graceful fallbacks: ticket list via `/tickets`, single-path create)
-- SEO meta, sitemap, robots (admin/dashboard/login noindex)
+Primary line: **MODULOS — An Independent Digital Company.** Palette, typography, logo variants, motion identity and downloadable supporting files are documented in `assets/brand/BRAND_GUIDE.md` (the former public Brand Kit page has been retired). The brand film is motion design, not documentary company footage. Work page examples are in-house only; no client outcomes are claimed there.
 
 ## Local preview
+
+From the repository root:
+
 ```bash
-python3 -m http.server8080
-# open http://localhost:8080
+python3 -m http.server 8080
 ```
 
-## Build / security note
-- `js/app.js` is the readable source (kept in workspace); production pages load **`js/app.min.js`** (terser, compress+mangle).
-- After any change to `app.js`: `npx terser js/app.js --compress --mangle --module -o js/app.min.js` then commit the min file.
-- Firebase API key in `firebase-config.js` is public by design — RTDB rules are the real access control.
+Then open `http://localhost:8080`. The Firebase security rules source is `database.rules.json`; it has been validated with the Realtime Database Emulator, but that does not deploy rules to the live project.
+
+## Existing app / deployment checks
+
+- Google sign-in is the only authentication path on the main client portal and main admin page. The separate NFC business admin remains distinct and keeps its existing email/password Firebase gate.
+- Google sign-in and rules have not been tested against the live Firebase project. Enable Google as a provider, add the production and preview domains to Authorized domains, and deploy `database.rules.json` from Firebase Console before using portal tickets.
+- Static-site code and Firebase client configuration are public by design; protect data with Firebase rules and rotate any leaked credentials. Historical Git commits were found to contain GitHub-token-shaped strings; revoke/rotate those credentials and clean history through authorized repository access.
+- Root HTML pages load `js/app.js`; `js/app.min.js` is a regenerated minified mirror, not currently referenced by the root HTML pages.
+- Follow-up responsive, authentication-flow and emulator QA is recorded in `outputs/brand_refresh_qa/FOLLOW_UP_QA.md`; security risks and the pre-release checklist are in `outputs/brand_refresh_qa/DEFENSIVE_SECURITY_REVIEW.md`.
+- `CNAME` contains `modulos.in`; the actual GitHub Pages publishing source is configured in repository Settings → Pages.
+- `sitemap.xml`, `robots.txt`, canonical URLs and metadata are in the repository root.
+- Before publishing, preview all routes and confirm the deployment source branch and any backend requirements.
