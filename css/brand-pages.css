@@ -84,3 +84,9 @@
 .brand-motion-copy .brand-text-link{margin-top:18px;color:var(--brand-lime)}
 @media(max-width:820px){.brand-motion-banner{grid-template-columns:1fr}.brand-motion-section{padding:58px 0}}
 @media(max-width:560px){.brand-motion-banner{gap:21px;padding:12px}.brand-motion-section{padding:44px 0}.brand-motion-media figcaption{font-size:.67rem}}
+/* Editorial articles: visible, crawlable headings and readable long-form copy. */
+.blog-article{margin:0 0 16px;padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(16,20,29,.035)}
+.blog-article h2{display:flex;align-items:flex-start;gap:10px;margin:0 0 13px;color:var(--ink);font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.35;letter-spacing:-.025em}
+.blog-article h2 i{flex:none;margin-top:.15em;color:var(--p);font-size:.95em}
+.blog-article .postbody p{margin:0 0 12px;padding:0}
+.blog-article .postbody p:last-child{margin-bottom:0}

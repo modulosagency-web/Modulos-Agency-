@@ -1,32 +1,40 @@
 User-agent: *
-Disallow: /admin.html
-Disallow: /dashboard.html
-Disallow: /login.html
 Disallow: /nfcbusinesscp/admin/
 
-# AI assistants & answer engines — allowed so they answer questions about Modulos correctly
+# Login, dashboard, admin and 404 pages declare noindex in their HTML.
+# Keep them crawlable so search engines can read that directive; access control is handled separately.
+
+# AI assistants and answer engines may crawl public content.
 User-agent: GPTBot
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: CCBot
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 User-agent: YouBot
 Allow: /
+Disallow: /nfcbusinesscp/admin/
 
 Sitemap: https://modulos.in/sitemap.xml

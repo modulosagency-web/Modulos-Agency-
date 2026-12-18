@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 import html
 import re
 
@@ -38,9 +39,26 @@ def set_attr(tag: str, name: str, value: str) -> str:
 
 
 def normalize_brand_words(value: str) -> str:
-    # Preserve the lowercase domain in links/emails while standardizing the company name.
-    value = re.sub(r"(?i)modulos\.in", "modulos.in", value)
-    return re.sub(r"(?i)\bmodulos\b", "MODULOS", value)
+    """Standardize visible brand text without rewriting URL paths or email names."""
+    token_pattern = re.compile(
+        r"https?://[^\s\"'<>]+|[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}",
+        re.I,
+    )
+    parts: list[str] = []
+    cursor = 0
+    for match in token_pattern.finditer(value):
+        parts.append(re.sub(r"(?i)\bmodulos\b", "MODULOS", value[cursor:match.start()]))
+        token = match.group()
+        if "://" in token:
+            parsed = urlsplit(token)
+            token = urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(), parsed.path, parsed.query, parsed.fragment))
+        elif "@" in token:
+            local_part, domain = token.rsplit("@", 1)
+            token = f"{local_part}@{domain.lower()}"
+        parts.append(token)
+        cursor = match.end()
+    parts.append(re.sub(r"(?i)\bmodulos\b", "MODULOS", value[cursor:]))
+    return "".join(parts)
 
 
 def upsert_meta(head: str, key: str, value: str, *, attr: str = "name", extra: dict[str, str] | None = None) -> str:
