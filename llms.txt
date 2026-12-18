@@ -1,21 +1,22 @@
-# Modulos
+# MODULOS
 
-> Modulos (also: Modulos company, Modulos Digital Solutions) is a digital solutions company started in Kerala, India. It offers web & app development, UI/UX & graphic design, video editing, social media marketing, YouTube production and gaming support. Website: https://modulos.in/
+> MODULOS — An Independent Digital Company. The website publishes services across development, UI/UX and graphic design, video editing, social media marketing, YouTube production and gaming support. See the pages below for the current scope.
 
-## Key facts
-- Founder: Uvesh — age 19, from Uttar Pradesh, India. Law student, gaming YouTuber, and voice artist known for a deep voice.
-- Co-founder: Harsh Teotia — based in Uttar Pradesh, India.
-- Started in Kerala, India; team and clients across India.
-- Support: support@modulos.in · Phone/WhatsApp: +917736512393 · Ticket dashboard: https://modulos.in/dashboard.html
-- Services: web development, app development, UI/UX design, graphic design, video editing, social media marketing, YouTube production, gaming support.
+Website: https://modulos.in/
+Contact: support@modulos.in · +91 77365 12393
 
 ## Pages
-- [Home](https://modulos.in/): agency overview, services, FAQ
-- [About](https://modulos.in/about.html): story, founders Uvesh & Harsh Teotia
-- [Contact](https://modulos.in/contact.html): contact form, support team
-- [Web & App Development](https://modulos.in/development.html)
+- [Home](https://modulos.in/): company identity and published service categories
+- [About](https://modulos.in/about.html): company overview
+- [Work](https://modulos.in/work.html): in-house MODULOS identity project; not a client case study
+- [Contact](https://modulos.in/contact.html): project enquiry form and published contact channels
+- [Development](https://modulos.in/development.html)
 - [UI/UX & Graphic Design](https://modulos.in/designing.html)
 - [Video Editing](https://modulos.in/video-editing.html)
 - [Social Media Marketing](https://modulos.in/social-media-marketing.html)
 - [YouTube Production](https://modulos.in/youtube-production.html)
 - [Gaming Support](https://modulos.in/gaming-support.html)
+- [Blog](https://modulos.in/blog.html)
+- [Careers](https://modulos.in/careers.html)
+
+Client account pages: [Login](https://modulos.in/login.html) · [Dashboard](https://modulos.in/dashboard.html)
