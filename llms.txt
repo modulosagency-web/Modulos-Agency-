@@ -1,0 +1,22 @@
+# MODULOS
+
+> MODULOS — An Independent Digital Company. The website publishes services across development, UI/UX and graphic design, video editing, social media marketing, YouTube production and gaming support. See the pages below for the current scope.
+
+Website: https://modulos.in/
+Contact: support@modulos.in · +91 77365 12393
+
+## Pages
+- [Home](https://modulos.in/): company identity and published service categories
+- [About](https://modulos.in/about.html): company overview
+- [Work](https://modulos.in/work.html): in-house MODULOS identity project; not a client case study
+- [Contact](https://modulos.in/contact.html): project enquiry form and published contact channels
+- [Development](https://modulos.in/development.html)
+- [UI/UX & Graphic Design](https://modulos.in/designing.html)
+- [Video Editing](https://modulos.in/video-editing.html)
+- [Social Media Marketing](https://modulos.in/social-media-marketing.html)
+- [YouTube Production](https://modulos.in/youtube-production.html)
+- [Gaming Support](https://modulos.in/gaming-support.html)
+- [Blog](https://modulos.in/blog.html)
+- [Careers](https://modulos.in/careers.html)
+
+Client account pages: [Login](https://modulos.in/login.html) · [Dashboard](https://modulos.in/dashboard.html)

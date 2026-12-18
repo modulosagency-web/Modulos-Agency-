@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{NAME}} | Digital Business Card by Modulos</title>
+<meta name="description" content="{{DESC}} Save {{NAME}}'s contact details — call, WhatsApp, directions and social links on one page.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{NAME}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{LOGO}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--p:#0047b3;--p2:#0066ff;--ink:#0f1b33;--mut:#5b6b85}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(160deg,#eef3fb 0%,#dfe9f9 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:var(--ink)}
+.card{background:#fff;width:100%;max-width:400px;border-radius:26px;box-shadow:0 24px 60px -18px rgba(15,43,90,.35);overflow:hidden;text-align:center}
+.top{background:linear-gradient(135deg,var(--p),var(--p2));padding:44px 24px 58px;position:relative}
+.top:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:28px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0}
+.logo{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(0,0,0,.25);background:#fff;margin:0 auto 16px;display:block}
+h1{font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-.01em}
+.brand{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.body{padding:22px 24px 30px}
+.desc{color:var(--mut);font-size:.92rem;line-height:1.55;margin-bottom:22px}
+.btns{display:grid;gap:11px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:14px;font-weight:700;font-size:.95rem;text-decoration:none;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(15,43,90,.10)}
+.btn:hover{transform:translateY(-2px)}
+.btn-call{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff}
+.btn-wa{background:#e8f8ef;color:#128c4b}
+.btn-map{background:#fdeeee;color:#d43a3a}
+.btn-web{background:#eaf1ff;color:var(--p)}
+.btn-review{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:14px;font-weight:700;font-size:.95rem;text-decoration:none;background:#fff7e0;color:#b7791f;box-shadow:0 4px 14px rgba(15,43,90,.10);transition:transform .15s}
+.btn-review:hover{transform:translateY(-2px)}
+.socials{display:flex;justify-content:center;gap:14px;margin-top:24px;padding-top:20px;border-top:1px solid #edf1f8}
+.social-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f0f4fb;color:var(--p);font-size:1.05rem;text-decoration:none;transition:background .15s,transform .15s}
+.social-icon:hover{background:var(--p);color:#fff;transform:translateY(-2px)}
+.save{margin-top:22px;display:inline-flex;align-items:center;gap:8px;font-size:.8rem;color:var(--mut);text-decoration:none}
+.save:hover{color:var(--p)}
+.foot{background:#f7f9fd;padding:12px;font-size:.72rem;color:#8b98b0}
+.foot a{color:var(--p);font-weight:700;text-decoration:none}
+@media(max-width:420px){.card{border-radius:20px}.top{padding:36px 18px 52px}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <img class="logo" src="{{LOGO}}" alt="{{NAME}}">
+      <h1>{{NAME}}</h1>
+      <span class="brand"><i class="fa-solid fa-bolt"></i> Digital Card</span>
+    </div>
+    <div class="body">
+      <p class="desc">{{DESC}}</p>
+      <div class="btns">
+        {{CALL_BTN}}
+        {{WA_BTN}}
+        {{MAPS_BTN}}
+        {{WEB_BTN}}
+        {{REVIEW_BTN}}
+      </div>
+      <div class="socials">
+        {{SOCIAL_LINKS}}
+      </div>
+    </div>
+    <div class="foot">Powered by <a href="https://modulos.in">Modulos</a></div>
+  </div>
+</body>
+</html>
