@@ -46,7 +46,7 @@
 ## Asset map
 
 - `logos/` — lockups, wordmark, favicon and preserved original M marks.
-- `video/` — brand-film master, poster, captions, and short intro/outro cuts.
+- `video/` — brand-film master, poster and captions; short intro/outro cuts; and the silent 8-second `modulos-motion-banner.mp4` with its poster.
 - `social/` — editable social template and share-card artwork.
 - `presentation/` — editable company presentation template.
 - `fonts/` — local Manrope font files and OFL license.

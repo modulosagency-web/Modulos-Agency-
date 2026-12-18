@@ -1,4 +1,6 @@
-# MODULOS GitHub snapshot merge — QA handoff
+# MODULOS GitHub snapshot merge — historical QA handoff
+
+> Historical baseline from the earlier brand refresh. It predates the 9 December 2026 portal email/password and motion-banner update. For current authentication and route results, see `../portal_auth_motion_update/FOLLOW_UP_QA.md`.
 
 ## Source and scope
 

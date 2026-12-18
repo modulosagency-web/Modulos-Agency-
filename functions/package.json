@@ -1,0 +1,21 @@
+{
+  "name": "modulos-auth-policy-functions",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Firebase Authentication blocking function for MODULOS portal email policy.",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node --check index.js && node --check email-policy.js && node --check test/email-policy.test.js"
+  },
+  "dependencies": {
+    "disposable-email-domains-js": "2.9.0",
+    "firebase-functions": "7.4.1"
+  },
+  "overrides": {
+    "@firebase/database-types": "1.0.22"
+  }
+}

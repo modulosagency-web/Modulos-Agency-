@@ -1,12 +1,13 @@
 # MODULOS brand asset inventory
 
-Asset directory: `assets/brand/`
-Files: **27**
-Total size: **4,363,423 bytes**
+Asset directory: `assets/brand/`  
+Files: **29**  
+Total size: **4,588,247 bytes**  
+Refreshed for the portal-auth and motion-banner update.
 
 | Asset | Bytes | SHA-256 |
 |---|---:|---|
-| `assets/brand/BRAND_GUIDE.md` | 3,604 | `4459f4558ffd888690dfbd9b77a1c3dda520af3f9faf2014d7095a2978e5546e` |
+| `assets/brand/BRAND_GUIDE.md` | 3,672 | `d4d55aa0b8b4a7b0977ad7a1f6ddc4b0cf95901c8f6290cfca369e81eca0cc15` |
 | `assets/brand/email-signature.html` | 2,149 | `f5b109ebedd046cd158b905c798567d4eec2c6091220973c93bbc59b13d14a24` |
 | `assets/brand/fonts/Manrope-400.ttf` | 97,436 | `084703a89466264bfedc204378b086b9909ff11a0ae94a79de5187e1713b4628` |
 | `assets/brand/fonts/Manrope-600.ttf` | 97,584 | `b3aa5d3ffeb866842ee8d8ba950b991e9165b1a9226a71d6a5c4a5020eccce99` |
@@ -31,12 +32,13 @@ Total size: **4,363,423 bytes**
 | `assets/brand/video/modulos-brand-film.mp4` | 2,175,780 | `dcb045966122df5e9e93bfc4da48c09bdf5003b9b1d7a38641ed2ddc7c0ff218` |
 | `assets/brand/video/modulos-brand-film.srt` | 294 | `119e704f31ccba46175294ea0241933e551a083addf75bc0bf401f045f10df02` |
 | `assets/brand/video/modulos-brand-film.vtt` | 299 | `59dd16fa67e2b0a7d45e1921bb43af29042a20621fb44934ed90258a08f8c6f3` |
+| `assets/brand/video/modulos-motion-banner-poster.jpg` | 64,022 | `257c81ae8da8dc85dcf979f2ae5545df46bfd2b18d97e59e60d0a07c9ed5661f` |
+| `assets/brand/video/modulos-motion-banner.mp4` | 160,734 | `ea2dc8f23aec95ca1d2dceac84a704d286a2b05cde951eab940230becad4ef3f` |
 | `assets/brand/video/modulos-motion-intro.mp4` | 803,660 | `1295c6a6d96b600a3bae6c5367444c6292fa4d145a7559f400597f9e986e181a` |
 | `assets/brand/video/modulos-motion-outro.mp4` | 425,230 | `1be941c65d1f5f545c486ca081c52cad4760ea20dff5caf692f46a9f943bf106` |
 
 ## Verification notes
 
-- All SVGs are XML-parseable; OG and social raster dimensions checked.
-- Brand-film master is 18 seconds, 1920×1080, H.264/AAC; browser playback passed.
-- Presentation package and five-slide count passed; visual rendering was unavailable.
-- Email-signature image URL points to the local logo path under this repository; it still requires a live deployment to verify.
+- SVGs and supporting brand files are retained; the existing 18-second film, poster, captions and intro/outro cuts remain in place.
+- `modulos-motion-banner.mp4` is a new silent 8-second H.264 1280×720 loop with a matching JPEG poster; it is original motion design, not documentary footage.
+- The banner is featured on the About, Work and Video Editing pages and observes reduced-motion/data-saver settings in the site client.

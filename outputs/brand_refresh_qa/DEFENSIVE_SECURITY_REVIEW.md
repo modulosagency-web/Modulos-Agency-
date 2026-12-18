@@ -1,31 +1,33 @@
 # MODULOS defensive security review
 
-This is a defensive review of the static site, main Firebase ticket/admin app, and separate NFC business admin. It is not a bypass or exploit playbook.
+**Updated:** 9 December 2026. This report supersedes the earlier Google-only authentication review. It covers the public site and main Firebase ticket/admin app; the NFC admin remains a separate application and was not modified.
 
-## Improvements made in the follow-up
+## Controls present in the local source
 
-- Main portal and main admin sign-in use Google only. Account verification/provider checks are present in the client and independently required by `database.rules.json`; `admin@modulos.in` is the sole configured admin identity.
-- Ticket reads are owner-scoped; only the admin can list all tickets. The user-scoped summary path is restricted by UID. Chat messages validate author/UID and size, resolved tickets block customer replies, and admin status changes update the primary ticket and summary atomically.
-- Contact creation requires a verified Google user and validates the authenticated UID/email plus field lengths. Admin-only reads protect contact messages and user/login lists.
-- Admin-only writes protect announcements, ads, agents and suspension flags. Banner creative/destination URLs require HTTPS. Security rules reject anonymous writes, non-Google ticket creation, user impersonation and self-assigned admin fields.
-- Inactive client-side decoy/bot-redirect code was removed; it could not protect data or conceal static source. The fake “security log” controls were removed with it.
-- Dynamic visitor-facing content is escaped before insertion. The project still needs normal content review and safe link handling for future new features.
+- The main portal offers Firebase email/password signup and sign-in only. Google popup/redirect flows and the unused Google popup CSP allowance were removed from the main site.
+- The app gates protected portal actions on a verified Firebase email and the current `password` provider; Realtime Database rules independently enforce both claims.
+- RTDB admin data paths require the exact email `admin@modulos.in`, `email_verified === true`, and password auth. Public signup rejects that reserved address; an authorized operator must provision the admin account.
+- The browser checks a bundled 11,752-domain disposable-email snapshot and fails closed if it cannot load. A Firebase Auth `beforeUserCreated` blocking function applies the server-side policy when Identity Platform is enabled and the trigger is deployed.
+- Existing ticket ownership, message validation, admin-only listing, contact validation, and existing database data constraints are covered by local rule tests.
+- The NFC admin stays separate. It was not merged into the client portal or changed in this update.
 
-## Risks that remain
+## Risks and release blockers
 
-1. **Static-source visibility:** HTML, JavaScript and Firebase web configuration are extractable by design. Never place service-account keys, GitHub tokens or other secrets in these files. Use server-side authorization and narrow Firebase Rules.
-2. **Firebase Console configuration:** Google provider enablement and Authorized domains are project settings. They were not accessible here. The emulator tests do not prove live provider setup or deployed rules.
-3. **Legacy account migration:** If `admin@modulos.in` or a customer email is already registered with a different Firebase provider, Google sign-in may require an explicit provider-link/migration step. No password fallback was added to the main portal.
-4. **Client-side abuse limits:** UI cooldowns are best-effort; a determined client can bypass them. Rules enforce ownership and payload shape, but not strong rate limits, moderation or notifications. For production anti-abuse, consider Firebase App Check plus a trusted backend/Cloud Function with rate limiting and server-side ticket notifications.
-5. **Historical GitHub token exposure:** prior repository commits contain token-shaped values. A current-tree scan had no checked-pattern matches, but historical credentials should be revoked/rotated and the history scrubbed before a public push. The old PAT was not reused.
-6. **Separate NFC admin:** `nfcbusinesscp/admin/index.html` remains a separate email/password-gated tool and asks its operator for a GitHub token stored in browser `sessionStorage`. This was deliberately not merged into the main client portal; it still carries browser/XSS exposure and should use a narrowly scoped, short-lived token or a trusted server-side GitHub proxy where feasible.
-7. **No deployment:** `database.rules.json` is a local source file. Until it is deployed through authorized Firebase Console access and tested against the real project, production continues using whatever rules are currently live.
+1. **Identity Platform and blocking function are unverified.** Availability was not checked, and the source function has not been deployed or attached. A client-only blocklist is bypassable. Do not represent disposable-email rejection as server-enforced until Identity Platform is enabled, the `beforeUserCreated` trigger is attached, and direct Firebase API negative tests pass in staging.
+2. **Production rules are unchanged.** The RTDB emulator passed 42 checks against local `database.rules.json`; it does not demonstrate the deployed production rules. Review and deploy through authorized project access, then test using staging identities.
+3. **Admin provisioning is trusted-operator-only.** The public signup path rejects `admin@modulos.in`. Provision it through Firebase Console or Admin SDK; never include service-account credentials in this repository or ZIP. Verify an admin ID token has the exact email, `email_verified: true`, and `sign_in_provider: password`.
+4. **Existing account migration is not automated.** Existing Google-only accounts do not satisfy the new provider requirement. Plan a controlled password setup/migration, especially for any existing administrator, before deploying the rules.
+5. **Firebase Console provider state is not changed.** Google may still be enabled for other consumers of the project. Review approved consumers before disabling it globally; regardless, local rules reject non-password sign-ins for protected portal data.
+6. **Disposable lists are heuristic.** A pinned list can miss providers, become stale, or produce false positives. Provide a support path for legitimate blocked users and refresh the dependency deliberately.
+7. **Static source is public by design.** Never put service-account keys, PATs, passwords, or other secrets in client JS or the archive. Historical Git commits contained token-shaped values; revoke/rotate exposed credentials and clean history with authorized repository access before a public push.
+8. **No deployment or publication.** No production Firebase settings, rules, functions, existing accounts, GitHub repository state or live site were changed. Live Firebase behavior is not proven by mocked browser QA or emulator tests.
 
-## Operational checklist before production release
+## Required pre-release checks
 
-- Enable the Google provider in Firebase Authentication and add the production site domains to Authorized domains.
-- Confirm `admin@modulos.in` is a Google provider account and resolve any existing non-Google provider collision through a controlled migration.
-- Review `database.rules.json` against existing live data, deploy it from Firebase Console, then run authenticated customer/admin ticket tests on the live project.
-- Enable and monitor Firebase App Check; consider server-side rate limiting, ticket notifications and abuse monitoring.
-- Revoke historical GitHub tokens and remove sensitive strings from Git history using authorized repository access. Do not reuse the token previously pasted in chat.
-- Remember: the Drive ZIP is not a GitHub Pages deployment. A separate authorized publish action is needed to update the live site.
+- Confirm Authentication with Identity Platform is available and review plan/billing implications.
+- Enable email/password for the main portal and configure verification/reset links and authorized domains for the intended MODULOS host.
+- Provision and verify the admin account through an authorized path; ensure public signup cannot claim it.
+- Attach/deploy the `beforeUserCreated` hook and test direct Firebase signup against allowed mailboxes, known disposable domains/subdomains and the reserved admin address.
+- Review and separately deploy RTDB rules; test unverified, non-password, other verified password and exact admin identities against staging.
+- Confirm a supported migration for any existing Google-only accounts; preserve the separate NFC admin.
+- Review credentials in Git history and rotate/revoke any exposed values before publication.

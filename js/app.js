@@ -1,15 +1,20 @@
-import {auth,db,onAuthStateChanged,signOut,signInWithGoogle,getRedirectResult,ref,runTransaction,push,set,get,child,update,onValue} from './firebase-config.js';
+import {auth,db,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,reload,ref,runTransaction,push,set,get,child,update,onValue} from './firebase-config.js';
 const ADMIN='admin@modulos.in',$=s=>document.querySelector(s),page=document.body.dataset.page;
 const field=(form,name)=>form?.elements?.namedItem(name);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)'),saveData=Boolean(navigator.connection?.saveData);
 function tuneAmbientVideo(v){if(!v)return;if(reduceMotion.matches||saveData){v.pause();v.removeAttribute('autoplay');v.preload='none'}else{v.muted=true;v.play().catch(()=>{})}}
-const isGoogleUser=u=>Boolean(u&&u.emailVerified&&Array.isArray(u.providerData)&&u.providerData.some(p=>p.providerId==='google.com'));
+const isPasswordIdentity=u=>Boolean(u&&Array.isArray(u.providerData)&&u.providerData.some(p=>p.providerId==='password'));
+let user=null,authProvider=null,disposableDomainsPromise=null;
+const isPortalUser=u=>Boolean(u&&authProvider==='password'&&isPasswordIdentity(u)&&u.emailVerified===true);
+const normalizeEmail=value=>String(value||'').trim().toLowerCase();
+const emailDomain=email=>{const parts=String(email||'').split('@');if(parts.length!==2||!parts[0]||!parts[1])return'';try{return new URL('https://'+parts[1]).hostname.toLowerCase().replace(/\.$/,'')}catch(e){return''}};
+async function loadDisposableDomains(){if(!disposableDomainsPromise){disposableDomainsPromise=fetch(new URL('../assets/auth/disposable-email-domains.json',import.meta.url),{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('blocklist-unavailable');return r.json()}).then(rows=>{if(!Array.isArray(rows))throw new Error('blocklist-unavailable');return new Set(rows.map(x=>String(x).trim().toLowerCase()).filter(Boolean))}).catch(e=>{disposableDomainsPromise=null;throw e})}return disposableDomainsPromise}
+async function isDisposableEmail(email){const domain=emailDomain(email);if(!domain)return false;const blocked=await loadDisposableDomains(),labels=domain.split('.');for(let i=0;i<labels.length-1;i++)if(blocked.has(labels.slice(i).join('.')))return true;return false}
 const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,ok=true)=>{const t=$('#toast');if(!t)return;t.textContent=String(m??'');t.className='show'+(ok?'':' err');setTimeout(()=>t.className='',4200)};
 const when=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 const cls=s=>s==='resolved'?'done':s==='in-progress'?'progress':'';
-const emsg=c=>({'auth/unauthorized-domain':'Google sign-in is not enabled for this domain in Firebase yet.','auth/operation-not-allowed':'Enable the Google provider in Firebase Authentication settings.','auth/popup-blocked':'The sign-in popup was blocked. Allow pop-ups, then try again.','auth/popup-closed-by-user':'Google sign-in was closed before it finished.','auth/network-request-failed':'Network error. Check your connection.','auth/too-many-requests':'Too many attempts. Wait a little, then try again.','auth/account-exists-with-different-credential':'This email has an older non-Google account. It must be linked or migrated before Google-only sign-in can use it.'}[c]||'Google sign-in failed. Please try again.');
-let user=null;
+const emsg=c=>({'auth/operation-not-allowed':'Email/password sign-in is not enabled in Firebase Authentication yet.','auth/invalid-email':'Enter a valid email address.','auth/weak-password':'Use a password with at least 8 characters.','auth/email-already-in-use':'An account already uses this email. Sign in or reset its password.','auth/invalid-credential':'Email or password was not accepted. Check your details and try again.','auth/user-disabled':'This account is disabled. Contact support@modulos.in.','auth/internal-error':'Firebase rejected this registration. Use a non-disposable email address and try again.','auth/network-request-failed':'Network error. Check your connection.','auth/too-many-requests':'Too many attempts. Wait a little, then try again.','auth/missing-email':'Enter your email address.','auth/missing-password':'Enter your password.'}[c]||'Could not complete that request. Please try again.');
 
 const menuBtn=$('#menuBtn'),nav=$('#nav');
 menuBtn?.setAttribute('aria-expanded','false');
@@ -91,7 +96,7 @@ if(agGrid){
   };
   onValue(ref(db,'agents'),s=>renderAgents(Object.values(s.val()||{}).filter(a=>a&&typeof a.name==='string'&&a.name.trim())),()=>renderAgents([]));
 }
-const nextUrl=()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^[\w-]+\.html(\?[\w=&-]*)?(#[\w-]+)?$/.test(n)?n:'dashboard.html'};
+const nextUrl=()=>{const n=new URLSearchParams(location.search).get('next')||'';const safe=/^[\w-]+\.html(\?[\w=&-]*)?(#[\w-]+)?$/.test(n)?n:'dashboard.html';return safe==='admin.html'?'dashboard.html':safe};
 const trackLogin=async u=>{
   const key='modulos:lastLoginUid';
   try{
@@ -103,35 +108,76 @@ const trackLogin=async u=>{
     sessionStorage.setItem(key,u.uid);
   }catch(e){console.warn('Login profile/log entry not written; check deployed RTDB rules.',e)}
 };
+function restoreAuthPanel(){const form=$('#authForm'),verify=$('#verifyPanel'),tabs=$('#authTabs'),forgot=$('#forgotPassword');if(form)form.hidden=false;if(verify)verify.hidden=true;if(tabs)tabs.hidden=false;if(forgot)forgot.hidden=false}
+function showVerificationPanel(u){const form=$('#authForm'),verify=$('#verifyPanel'),tabs=$('#authTabs'),forgot=$('#forgotPassword'),email=$('[data-verify-email]');if(page==='login'&&$('#fbox'))$('#fbox').hidden=false;if(page==='admin'&&$('#alogin'))$('#alogin').hidden=false;if(form)form.hidden=true;if(tabs)tabs.hidden=true;if(forgot)forgot.hidden=true;if(verify)verify.hidden=false;if(email)email.textContent=u?.email||'your email address'}
+function setAuthMode(mode){const form=$('#authForm');if(!form||page!=='login')return;const signup=mode==='signup';form.dataset.mode=signup?'signup':'signin';const password=field(form,'password'),submit=form.querySelector('[type="submit"]'),note=$('#signupNotice'),forgot=$('#forgotPassword');if(password)password.autocomplete=signup?'new-password':'current-password';if(submit)submit.textContent=signup?'Create account':'Sign in';if(note)note.hidden=!signup;if(forgot)forgot.hidden=signup;document.querySelectorAll('[data-auth-mode]').forEach(b=>{const active=b.dataset.authMode===(signup?'signup':'signin');b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active))})}
+document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>setAuthMode(b.dataset.authMode)));
+document.querySelectorAll('[data-auth-form]').forEach(form=>form.addEventListener('submit',async e=>{
+  e.preventDefault();const submit=form.querySelector('[type="submit"]'),email=normalizeEmail(field(form,'email')?.value),password=String(field(form,'password')?.value||''),signup=form.dataset.mode==='signup';
+  if(!email||!password){toast('Enter your email address and password.',false);return}
+  if(submit?.disabled)return;if(submit)submit.disabled=true;
+  try{
+    if(signup){
+      if(form.dataset.signupDisabled==='true'||email===ADMIN){toast('The admin address is reserved and cannot be claimed through public signup.',false);return}
+      if(password.length<8){toast('Use a password with at least 8 characters.',false);return}
+      let disposable=false;try{disposable=await isDisposableEmail(email)}catch(err){toast('Signup is paused because the email policy could not be checked. Please try again later.',false);return}
+      if(disposable){toast('Temporary and disposable email addresses are not accepted. Use a permanent mailbox.',false);return}
+      const result=await createUserWithEmailAndPassword(auth,email,password);
+      if(field(form,'password'))field(form,'password').value='';
+      try{await sendEmailVerification(result.user);toast('Verification link sent. Check your inbox before signing in.',true)}catch(err){console.warn('Account created; verification email could not be sent.',err);toast('Account created. Use “Resend verification link” below to try again.',false)}
+      showVerificationPanel(result.user);
+      return;
+    }
+    await signInWithEmailAndPassword(auth,email,password);
+    if(field(form,'password'))field(form,'password').value='';
+  }catch(err){console.error('Portal authentication:',err);toast(emsg(err?.code),false)}
+  finally{if(submit)submit.disabled=false}
+}));
+document.querySelectorAll('[data-resend-verification]').forEach(b=>b.addEventListener('click',async()=>{
+  const current=auth.currentUser;if(!current){toast('Sign in again to request a verification link.',false);return}
+  b.disabled=true;try{await sendEmailVerification(current);toast('Verification link sent to '+(current.email||'your inbox')+'.')}catch(err){console.warn('Verification resend failed:',err);toast(err?.code==='auth/too-many-requests'?'Please wait before requesting another verification email.':'Could not send the link. Check your connection and try again.',false)}finally{b.disabled=false}
+}));
+async function refreshEmailVerification(){
+  const current=auth.currentUser;if(!current){toast('Sign in with your email and password first.',false);return}
+  try{
+    await reload(current);await current.getIdToken(true);const token=await current.getIdTokenResult();authProvider=token.claims?.firebase?.sign_in_provider||'';user=current;
+    if(authProvider!=='password'||!isPasswordIdentity(current)){toast('This portal accepts email/password sign-in only.',false);return}
+    if(!current.emailVerified){toast('Email is not verified yet. Open the link in your inbox, then try again.',false);return}
+    await trackLogin(current);toast('Email verified. Opening your portal.');
+    if(page==='login')loginState(current);else if(page==='admin')initAdmin(current);else if(page==='dashboard')initDash(current);
+  }catch(err){console.warn('Verification refresh failed:',err);toast('Could not refresh your account yet. Check your connection and retry.',false)}
+}
+document.querySelectorAll('[data-refresh-verification]').forEach(b=>b.addEventListener('click',refreshEmailVerification));
+$('#forgotPassword')?.addEventListener('click',async()=>{
+  const form=$('#authForm'),email=normalizeEmail(field(form,'email')?.value);if(!email){toast('Enter your email address first.',false);field(form,'email')?.focus();return}
+  try{await sendPasswordResetEmail(auth,email);toast('If an account exists for that address, a password-reset email has been sent.')}
+  catch(err){console.warn('Password reset request:',err);toast(err?.code==='auth/too-many-requests'?'Too many requests. Wait a little, then try again.':err?.code==='auth/network-request-failed'?'Network error. Check your connection.':'If an account exists for that address, a password-reset email has been sent.')}
+});
+let authRevision=0;
 onAuthStateChanged(auth,async u=>{
-  if(u&&!isGoogleUser(u)){
-    await signOut(auth).catch(()=>{});
-    if(page==='login'||page==='admin')toast('Only verified Google accounts can sign in.',false);
-    return;
+  const revision=++authRevision;
+  if(!u){user=null;authProvider=null;const b=$('#authBtn');if(b){b.textContent='Sign in';b.href='login.html'}if(page==='login'){const f=$('#fbox');if(f)f.hidden=false;restoreAuthPanel()}if(page==='dashboard')location.replace('login.html?next='+encodeURIComponent('dashboard.html'+location.search));if(page==='admin')initAdmin(null);return}
+  let token;try{token=await u.getIdTokenResult()}catch(err){console.warn('Could not inspect auth token:',err);return}
+  if(revision!==authRevision)return;
+  authProvider=token.claims?.firebase?.sign_in_provider||'';
+  if(authProvider!=='password'||!isPasswordIdentity(u)){
+    user=null;if(page==='login'||page==='admin')toast('The MODULOS portal uses email/password accounts only. Sign in with a password-enabled account.',false);
+    await signOut(auth).catch(()=>{});return;
   }
   user=u;
-  const signedInEmail=document.querySelector('#contactForm')?.elements?.namedItem('email');
-  if(signedInEmail)signedInEmail.value=isGoogleUser(u)?(u.email||''):'';
-  if(u)await trackLogin(u);
-  const b=$('#authBtn'),adm=Boolean(u&&u.email?.toLowerCase()===ADMIN);
-  if(b){b.textContent=u?(adm?'Admin':'Client portal'):'Google sign in';b.href=u?(adm?'admin.html':'dashboard.html'):'login.html'}
-  if(page==='login')loginState(u);
-  if(page==='dashboard')u?initDash(u):location.replace('login.html?next='+encodeURIComponent('dashboard.html'+location.search));
-  if(page==='admin')initAdmin(u);
+  if(!u.emailVerified){const b=$('#authBtn');if(b){b.textContent='Verify email';b.href='login.html'}if(page==='login')loginState(u);if(page==='dashboard')location.replace('login.html?next='+encodeURIComponent('dashboard.html'+location.search));if(page==='admin')initAdmin(u);return}
+  const signedInEmail=document.querySelector('#contactForm')?.elements?.namedItem('email');if(signedInEmail)signedInEmail.value=u.email||'';
+  await trackLogin(u);
+  const b=$('#authBtn'),adm=u.email?.toLowerCase()===ADMIN;if(b){b.textContent=adm?'Admin':'Client portal';b.href=adm?'admin.html':'dashboard.html'}
+  if(page==='login')loginState(u);if(page==='dashboard')initDash(u);if(page==='admin')initAdmin(u);
 });
-getRedirectResult(auth).catch(err=>{if(page==='login'||page==='admin')toast(emsg(err?.code),false)});
-document.querySelectorAll('[data-google-login]').forEach(b=>b.addEventListener('click',async()=>{
-  if(b.disabled)return;b.disabled=true;
-  try{await signInWithGoogle();}
-  catch(err){toast(emsg(err?.code),false);b.disabled=false;}
-}));
 document.querySelectorAll('[data-logout]').forEach(b=>b.addEventListener('click',async()=>{sessionStorage.removeItem('modulos:lastLoginUid');try{await signOut(auth)}finally{location.href='index.html'}}));
 
-// ---------- Contact form (Google-authenticated users only) ----------
+// ---------- Contact form (verified email/password users only) ----------
 const cf=$('#contactForm');
 cf?.addEventListener('submit',async e=>{
   e.preventDefault();if(cf.website&&cf.website.value)return;
-  if(!isGoogleUser(user)){toast('Sign in with Google before sending a message.',false);return setTimeout(()=>location.href='login.html?next='+encodeURIComponent(location.pathname.endsWith('/contact.html')?'contact.html#contactForm':'index.html#contact'),700)}
+  if(!isPortalUser(user)){toast('Verify your email and sign in before sending a message.',false);return setTimeout(()=>location.href='login.html?next='+encodeURIComponent(location.pathname.endsWith('/contact.html')?'contact.html#contactForm':'index.html#contact'),700)}
   const name=String(field(cf,'name')?.value||'').trim().slice(0,100),message=String(field(cf,'message')?.value||'').trim().slice(0,2000);
   const phone=String(field(cf,'phone')?.value||'').trim().replace(/[^+\d() .-]/g,'').slice(0,30);
   const emailField=field(cf,'email');if(emailField)emailField.value=user.email||'';
@@ -147,13 +193,12 @@ cf?.addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 
-// ---------- Google-only login / first sign-in creates a profile ----------
+// ---------- Email/password login; email verification gates the portal ----------
 function loginState(u){
-  const f=$('#fbox');if(!f)return;
-  if(!u){f.hidden=false;return}
-  if(!isGoogleUser(u)){f.hidden=false;return}
-  f.hidden=true;
-  location.replace(u.email.toLowerCase()===ADMIN?'admin.html':nextUrl());
+  const f=$('#fbox');if(!u){if(f)f.hidden=false;restoreAuthPanel();return}
+  if(authProvider==='password'&&!u.emailVerified){if(f)f.hidden=false;showVerificationPanel(u);return}
+  if(!isPortalUser(u)){if(f)f.hidden=false;return}
+  if(f)f.hidden=true;location.replace(u.email.toLowerCase()===ADMIN?'admin.html':nextUrl());
 }
 
 // Google Drive share link → direct-download URL (so <video>/<img> can load it)
@@ -201,7 +246,7 @@ function typingController(tid,uid,role){
 let dInit=false;
 async function initDash(u){
   if(dInit)return;dInit=true;$('#who').textContent=u.email;
-  if(!isGoogleUser(u)){location.replace('login.html?next='+encodeURIComponent('dashboard.html'));return}
+  if(!isPortalUser(u)){location.replace('login.html?next='+encodeURIComponent('dashboard.html'));return}
   // Suspended account check — admin block kiya toh ticket UI band
   try{const sus=await get(ref(db,'suspend/'+u.uid));if(sus.val()===true){$('#suspended').hidden=false;return}}catch(e){console.warn('suspend check',e)}
   $('#app').hidden=false;
@@ -259,7 +304,7 @@ async function initDash(u){
     e.preventDefault();const btn=tf.querySelector('button');if(btn.disabled)return;
     const service=String(tf.service.value||'').trim(),subject=String(tf.subject.value||'').trim().slice(0,120),description=String(tf.description.value||'').trim().slice(0,3000);
     const allowed=new Set(['development','designing','video-editing','social-media-marketing','youtube-production','gaming-support']);
-    if(!isGoogleUser(u)){toast('Please sign in with Google again.',false);return}
+    if(!isPortalUser(u)){toast('Verify your email and sign in again.',false);return}
     if(!allowed.has(service)||subject.length<4||description.length<10){toast('Choose a service, enter a subject (4+ chars) and details (10+ chars).',false);return}
     const last=Number(sessionStorage.getItem('modulos:lastTicketAt')||0);
     if(Date.now()-last<15000){toast('Please wait a few seconds before raising another ticket.',false);return}
@@ -290,8 +335,9 @@ let aInit=false;
 function initAdmin(u){
   const al=$('#alogin'),dn=$('#denied'),pn=$('#panel');
   al.hidden=!!u;dn.hidden=true;pn.hidden=true;
-  if(!u)return;
-  if(!isGoogleUser(u)||u.email?.toLowerCase()!==ADMIN){dn.hidden=false;const w=$('#deniedWho');if(w)w.textContent='Signed in account: '+(u.email||'');return}
+  if(!u){al.hidden=false;restoreAuthPanel();return}
+  if(authProvider==='password'&&!u.emailVerified){al.hidden=false;showVerificationPanel(u);return}
+  if(!isPortalUser(u)||u.email?.toLowerCase()!==ADMIN){dn.hidden=false;const w=$('#deniedWho');if(w)w.textContent='Signed in account: '+(u.email||'');return}
   pn.hidden=false;if(aInit)return;aInit=true;
   let tickets={},cur=null,unsub=null,typC=null;
   onValue(ref(db,'stats/visitors'),s=>$('#sv').textContent=s.val()||0,()=>{});

@@ -8,16 +8,16 @@
       }
     },
     "tickets": {
-      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
       "$tid": {
-        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && ((data.child('uid').val() === auth.uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')))",
-        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('suspend').child(auth.uid).val() !== true) || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
-        ".validate": "newData.hasChildren(['uid','email','service','subject','description','status','createdAt']) && ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email) || (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.child('uid').val() === data.child('uid').val() && newData.child('email').val() === data.child('email').val()))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && ((data.child('uid').val() === auth.uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')))",
+        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('suspend').child(auth.uid).val() !== true) || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+        ".validate": "newData.hasChildren(['uid','email','service','subject','description','status','createdAt']) && ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email) || (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.child('uid').val() === data.child('uid').val() && newData.child('email').val() === data.child('email').val()))",
         "uid": {
           ".validate": "newData.isString() && newData.val().length <= 128"
         },
         "email": {
-          ".validate": "newData.isString() && ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && newData.val() === auth.token.email) || (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.val() === data.val()))"
+          ".validate": "newData.isString() && ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && newData.val() === auth.token.email) || (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.val() === data.val()))"
         },
         "service": {
           ".validate": "newData.val() === 'development' || newData.val() === 'designing' || newData.val() === 'video-editing' || newData.val() === 'social-media-marketing' || newData.val() === 'youtube-production' || newData.val() === 'gaming-support' || newData.val() === 'general'"
@@ -38,9 +38,9 @@
     },
     "userTickets": {
       "$uid": {
-        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && (auth.uid === $uid || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && (auth.uid === $uid || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')))",
         "$tid": {
-          ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === $uid && !data.exists() && newData.exists() && root.child('suspend').child(auth.uid).val() !== true) || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+          ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === $uid && !data.exists() && newData.exists() && root.child('suspend').child(auth.uid).val() !== true) || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
           ".validate": "newData.hasChildren(['service','subject','status','createdAt'])",
           "service": {
             ".validate": "newData.val() === 'development' || newData.val() === 'designing' || newData.val() === 'video-editing' || newData.val() === 'social-media-marketing' || newData.val() === 'youtube-production' || newData.val() === 'gaming-support' || newData.val() === 'general'"
@@ -59,12 +59,12 @@
     },
     "ticketMessages": {
       "$tid": {
-        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
         "$mid": {
-          ".write": "!data.exists() && newData.exists() && ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true && root.child('tickets').child($tid).child('status').val() !== 'resolved') || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')))",
-          ".validate": "newData.hasChildren(['from','uid','text','createdAt']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber() && newData.child('createdAt').val() <= now + 5000 && (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true) && (newData.child('from').val() === 'user' || newData.child('from').val() === 'assistant')) || (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.child('from').val() === 'admin'))",
+          ".write": "!data.exists() && newData.exists() && ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true && root.child('tickets').child($tid).child('status').val() !== 'resolved') || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')))",
+          ".validate": "newData.hasChildren(['from','uid','text','createdAt']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber() && newData.child('createdAt').val() <= now + 5000 && (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true) && (newData.child('from').val() === 'user' || newData.child('from').val() === 'assistant')) || (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.child('from').val() === 'admin'))",
           "from": {
-            ".validate": "((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true) && (newData.val() === 'user' || newData.val() === 'assistant')) || (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.val() === 'admin')"
+            ".validate": "((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true) && (newData.val() === 'user' || newData.val() === 'assistant')) || (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.val() === 'admin')"
           },
           "uid": {
             ".validate": "newData.isString() && newData.val().length <= 128"
@@ -79,9 +79,9 @@
       }
     },
     "contacts": {
-      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
       "$id": {
-        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && root.child('suspend').child(auth.uid).val() !== true",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && root.child('suspend').child(auth.uid).val() !== true",
         ".validate": "newData.hasChildren(['uid','email','name','phone','service','message','createdAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 100 && newData.child('message').isString() && newData.child('message').val().length >= 10 && newData.child('message').val().length <= 2000",
         "uid": {
           ".validate": "newData.isString() && newData.val() === auth.uid"
@@ -108,52 +108,52 @@
     },
     "typing": {
       "$tid": {
-        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === root.child('tickets').child($tid).child('uid').val() && root.child('suspend').child(auth.uid).val() !== true || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
         "$uid": {
-          ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && ((auth.uid === $uid && root.child('tickets').child($tid).child('uid').val() === auth.uid) || ($uid === 'assistant' && root.child('tickets').child($tid).child('uid').val() === auth.uid)) && root.child('suspend').child(auth.uid).val() !== true) || (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && root.child('tickets').child($tid).exists())",
+          ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && ((auth.uid === $uid && root.child('tickets').child($tid).child('uid').val() === auth.uid) || ($uid === 'assistant' && root.child('tickets').child($tid).child('uid').val() === auth.uid)) && root.child('suspend').child(auth.uid).val() !== true) || (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && root.child('tickets').child($tid).exists())",
           ".validate": "(newData.isNumber() && newData.val() <= now + 5000) || !newData.exists()"
         }
       }
     },
     "users": {
-      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
       "$uid": {
-        ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === $uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
-        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === $uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
-        ".validate": "newData.hasChildren(['name','email','createdAt','lastLoginAt']) && newData.child('name').isString() && newData.child('name').val().length <= 100 && newData.child('email').isString() && ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && newData.child('email').val() === auth.token.email) || (((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.child('email').val() === data.child('email').val())) && newData.child('createdAt').isNumber() && newData.child('lastLoginAt').isNumber() && !newData.child('role').exists() && !newData.child('admin').exists() && !newData.child('isAdmin').exists()"
+        ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === $uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === $uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+        ".validate": "newData.hasChildren(['name','email','createdAt','lastLoginAt']) && newData.child('name').isString() && newData.child('name').val().length <= 100 && newData.child('email').isString() && ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && newData.child('email').val() === auth.token.email) || (((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')) && newData.child('email').val() === data.child('email').val())) && newData.child('createdAt').isNumber() && newData.child('lastLoginAt').isNumber() && !newData.child('role').exists() && !newData.child('admin').exists() && !newData.child('isAdmin').exists()"
       }
     },
     "suspend": {
-      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
       "$uid": {
-        ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.uid === $uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
-        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+        ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.uid === $uid) || ((auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in'))",
+        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
         ".validate": "newData.isBoolean() || !newData.exists()"
       }
     },
     "logins": {
-      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
       "$id": {
-        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email",
         ".validate": "newData.hasChildren(['uid','email','at']) && newData.child('uid').isString() && newData.child('email').isString() && newData.child('at').isNumber() && newData.child('at').val() <= now + 5000"
       }
     },
     "announcements": {
       ".read": true,
       "$id": {
-        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
         ".validate": "newData.hasChildren(['text','active','createdAt']) && newData.child('text').isString() && newData.child('text').val().length >= 2 && newData.child('text').val().length <= 240 && newData.child('active').isBoolean() && newData.child('createdAt').isNumber() && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'banner') && (newData.child('type').val() !== 'banner' || (newData.child('media').isString() && newData.child('media').val().length >= 8 && newData.child('media').val().length <= 500 && newData.child('media').val().matches(/^https:\\/\\/.+/) && newData.child('link').isString() && newData.child('link').val().length >= 8 && newData.child('link').val().length <= 500 && newData.child('link').val().matches(/^https:\\/\\/.+/))) && (!newData.child('media').exists() || (newData.child('type').val() === 'banner' && newData.child('media').isString() && newData.child('media').val().length <= 500 && newData.child('media').val().matches(/^https:\\/\\/.+/))) && (!newData.child('link').exists() || (newData.child('link').isString() && newData.child('link').val().length <= 500 && newData.child('link').val().matches(/^https:\\/\\/.+/))) && (!newData.child('fmt').exists() || newData.child('fmt').val() === 'video' || newData.child('fmt').val() === 'image')"
       }
     },
     "agents": {
       ".read": true,
       "$id": {
-        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+        ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
         ".validate": "newData.hasChildren(['name','role','createdAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 60 && newData.child('role').isString() && newData.child('role').val().length <= 90 && newData.child('createdAt').isNumber() && (!newData.child('phone').exists() || (newData.child('phone').isString() && newData.child('phone').val().length <= 30)) && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().length <= 200))"
       }
     },
     "security": {
-      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
+      ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'admin@modulos.in')",
       "$id": {
         ".write": false
       }
