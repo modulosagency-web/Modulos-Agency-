@@ -1,22 +1,42 @@
 # MODULOS
 
-> MODULOS — An Independent Digital Company. The website publishes services across development, UI/UX and graphic design, video editing, social media marketing, YouTube production and gaming support. See the pages below for the current scope.
+> MODULOS is an independent digital company. Its official website is https://modulos.in/.
 
-Website: https://modulos.in/
-Contact: support@modulos.in · +91 77365 12393
+## Company facts
+- Primary presentation: MODULOS
+- Descriptor: An Independent Digital Company.
+- Official website: https://modulos.in/
+- Public contact: support@modulos.in · +91 77365 12393
+- Confirmed founder roles: Uvesh — Founder; Harsh Teotia — Co-founder.
+- No office address, awards, certifications, client list, performance figures or service guarantees are asserted here.
 
-## Pages
-- [Home](https://modulos.in/): company identity and published service categories
-- [About](https://modulos.in/about.html): company overview
-- [Work](https://modulos.in/work.html): in-house MODULOS identity project; not a client case study
-- [Contact](https://modulos.in/contact.html): project enquiry form and published contact channels
-- [Development](https://modulos.in/development.html)
+## Published services
+- Website and web application development; mobile app development; game development; and the development capabilities listed in the catalogue.
+- Startup and MVP project discussions use existing catalogue capabilities. No fixed MVP package, price, delivery date or outcome is published.
+- UI/UX, digital product interface and graphic design.
+- Video production support and editing; social media strategy and creative; YouTube production; gaming and esports creative support.
+
+## Public pages
+- [Home](https://modulos.in/): company identity and service discovery
+- [About](https://modulos.in/about.html): confirmed founder names and roles
+- [Development](https://modulos.in/development.html): searchable catalogue of development service families and project pathways
+- [Startup & MVP Development](https://modulos.in/startup-mvp-development.html): enquiry path across existing web, mobile, design, testing and game-development capabilities; no fixed package or outcome claims
 - [UI/UX & Graphic Design](https://modulos.in/designing.html)
-- [Video Editing](https://modulos.in/video-editing.html)
+- [Video Production & Editing](https://modulos.in/video-editing.html)
 - [Social Media Marketing](https://modulos.in/social-media-marketing.html)
 - [YouTube Production](https://modulos.in/youtube-production.html)
-- [Gaming Support](https://modulos.in/gaming-support.html)
-- [Blog](https://modulos.in/blog.html): practical guides on project scoping, YouTube thumbnails, short-form video, Core Web Vitals, local SEO and creator planning; no client outcome figures are claimed
+- [Gaming & Esports Support](https://modulos.in/gaming-support.html)
+- [Work](https://modulos.in/work.html): in-house identity and motion concepts; not client case studies or client performance results
+- [Support](https://modulos.in/support.html): public contact options, support FAQs and client-portal access
+- [Contact](https://modulos.in/contact.html): project message form and contact details
+- [Blog](https://modulos.in/blog.html): practical guides; no client outcome figures are claimed
 - [Careers](https://modulos.in/careers.html)
 
-Client account pages: [Login](https://modulos.in/login.html) · [Dashboard](https://modulos.in/dashboard.html)
+## Support access
+- Email: support@modulos.in
+- Phone / WhatsApp: +91 77365 12393
+- The client dashboard includes a ticket form; sign-in with an email/password account and verified email is required to use the portal.
+- The project/contact form and portal actions require sign-in and verified email. No response-time SLA is stated here.
+
+## Identity note
+The company presents as MODULOS, with the descriptor “An Independent Digital Company.” The public site is English-language. Service scope, timing and budget are confirmed per enquiry; no search ranking, AI mention or business outcome is guaranteed.

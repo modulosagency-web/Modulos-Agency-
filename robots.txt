@@ -5,6 +5,12 @@ Disallow: /nfcbusinesscp/admin/
 # Keep them crawlable so search engines can read that directive; access control is handled separately.
 
 # AI assistants and answer engines may crawl public content.
+
+# OpenAI search crawler: allow public company and service information to be crawled.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /nfcbusinesscp/admin/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /nfcbusinesscp/admin/

@@ -2,7 +2,19 @@ import {auth,db,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUser
 const ADMIN='admin@modulos.in',$=s=>document.querySelector(s),page=document.body.dataset.page;
 const field=(form,name)=>form?.elements?.namedItem(name);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)'),saveData=Boolean(navigator.connection?.saveData);
-function tuneAmbientVideo(v){if(!v)return;if(reduceMotion.matches||saveData){v.pause();v.removeAttribute('autoplay');v.preload='none'}else{v.muted=true;v.play().catch(()=>{})}}
+function tuneAmbientVideo(v){
+  if(!v)return;
+  v.muted=true;v.loop=true;v.playsInline=true;
+  if(reduceMotion.matches||saveData){v.pause();v.removeAttribute('autoplay');v.preload='none';return}
+  v.setAttribute('autoplay','');
+  if(v.hasAttribute('data-lazy-video')&&(v.dataset.videoLoaded!=='true'||v.dataset.inView!=='true'))return;
+  v.play()?.catch(()=>{});
+}
+function loadLazyVideo(v){
+  if(!v||v.dataset.videoLoaded==='true')return false;
+  const source=v.querySelector('source[data-src]');if(!source)return false;
+  source.src=source.dataset.src;source.removeAttribute('data-src');v.dataset.videoLoaded='true';v.load();return true;
+}
 const isPasswordIdentity=u=>Boolean(u&&Array.isArray(u.providerData)&&u.providerData.some(p=>p.providerId==='password'));
 let user=null,authProvider=null,disposableDomainsPromise=null;
 const isPortalUser=u=>Boolean(u&&authProvider==='password'&&isPasswordIdentity(u)&&u.emailVerified===true);
@@ -21,6 +33,28 @@ menuBtn?.setAttribute('aria-expanded','false');
 menuBtn?.addEventListener('click',()=>{if(!nav)return;const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));});
 nav?.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false')}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nav?.classList.contains('open')){nav.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');menuBtn?.focus()}});
+// Selected primary calls-to-action use a brief, soft synthetic tap; visitors can switch it off.
+const soundPrefKey='modulos:ui-sounds';let uiSoundsEnabled=true,uiAudioContext=null;
+try{uiSoundsEnabled=localStorage.getItem(soundPrefKey)!=='off'}catch(e){}
+function playUiSound(){
+  if(!uiSoundsEnabled)return;
+  const AudioContextCtor=window.AudioContext||window.webkitAudioContext;if(!AudioContextCtor)return;
+  try{
+    uiAudioContext??=new AudioContextCtor();
+    if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});
+    const now=uiAudioContext.currentTime,osc=uiAudioContext.createOscillator(),gain=uiAudioContext.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(720,now);osc.frequency.exponentialRampToValueAtTime(520,now+.075);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.018,now+.009);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);
+    osc.connect(gain);gain.connect(uiAudioContext.destination);osc.start(now);osc.stop(now+.095);
+  }catch(e){}
+}
+const soundToggle=document.createElement('button'),footerCopy=document.querySelector('footer .copy');
+if(footerCopy){
+  soundToggle.type='button';soundToggle.className='brand-sound-toggle';soundToggle.setAttribute('aria-label','Toggle subtle interface sound effects');soundToggle.setAttribute('aria-pressed',String(uiSoundsEnabled));soundToggle.textContent=uiSoundsEnabled?'Sounds on':'Sounds off';
+  soundToggle.addEventListener('click',()=>{uiSoundsEnabled=!uiSoundsEnabled;try{localStorage.setItem(soundPrefKey,uiSoundsEnabled?'on':'off')}catch(e){}soundToggle.setAttribute('aria-pressed',String(uiSoundsEnabled));soundToggle.textContent=uiSoundsEnabled?'Sounds on':'Sounds off'});
+  footerCopy.appendChild(soundToggle);
+}
+document.addEventListener('click',e=>{if(e.isTrusted&&e.target instanceof Element&&e.target.closest('[data-ui-sound]'))playUiSound()},true);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
@@ -437,9 +471,33 @@ function initAdmin(u){
 }
 
 document.querySelectorAll('[data-current-year]').forEach(el=>el.textContent=String(new Date().getFullYear()));
-// Respect reduced-motion and data-saver settings for ambient loops; controls remain available.
+// Lazy video previews start only near the viewport; controls can still request playback when autoplay is paused.
+const lazyVideoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const v=entry.target;
+  if(entry.isIntersecting){
+    v.dataset.inView='true';
+    if(!reduceMotion.matches&&!saveData){loadLazyVideo(v);tuneAmbientVideo(v)}
+  }else{
+    v.dataset.inView='false';
+    if(v.hasAttribute('data-pause-offscreen'))v.pause();
+  }
+}),{threshold:.18,rootMargin:'120px 0px'});
+document.querySelectorAll('[data-lazy-video]').forEach(v=>{
+  v.dataset.inView='false';
+  const userStart=()=>{
+    if(v.dataset.videoLoaded==='true')return;
+    v.dataset.userRequested='true';
+    v.addEventListener('loadeddata',()=>{if(v.dataset.userRequested==='true')v.play()?.catch(()=>{})},{once:true});
+    const loaded=loadLazyVideo(v);if(loaded)v.play()?.catch(()=>{});
+  };
+  v.addEventListener('pointerdown',userStart,{passive:true});
+  v.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')userStart()});
+  lazyVideoObserver.observe(v);
+});
+// Respect reduced-motion and data-saver settings; native controls remain available.
 document.querySelectorAll('[data-ambient-video]').forEach(tuneAmbientVideo);
-reduceMotion.addEventListener?.('change',()=>document.querySelectorAll('[data-ambient-video]').forEach(tuneAmbientVideo));
+function refreshAmbientVideos(){document.querySelectorAll('[data-ambient-video]').forEach(v=>{if(v.hasAttribute('data-lazy-video')&&v.dataset.inView==='true'&&!reduceMotion.matches&&!saveData)loadLazyVideo(v);tuneAmbientVideo(v)})}
+reduceMotion.addEventListener?.('change',refreshAmbientVideos);
 // ---------- scroll progress bar (compositor-friendly scaleX) ----------
 const prog=document.getElementById('prog');
 if(prog){addEventListener('scroll',()=>{const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;prog.style.transform='scaleX('+(max>0?h.scrollTop/max:0)+')'},{passive:true})}

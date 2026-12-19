@@ -1,6 +1,6 @@
 # MODULOS — Name-First Brand Refresh Tasks
 
-**Brand line:** **“MODULOS — An Independent Digital Company.”**  
+**Primary presentation:** **MODULOS** · **Descriptor:** **“An Independent Digital Company.”**  
 **Latest source:** public repo `modulosagency-web/Modulos-Agency-`, merged on local branch `arena/brand-refresh`.  
 **Truth rule:** no invented company history, reputation, awards, testimonials, client outcomes, or documentary footage. The brand film is motion design.
 
@@ -22,7 +22,7 @@
 - Base repository commit: `932b47f` (`main`); full public history (102 commits) downloaded. Working branch: `arena/brand-refresh`.
 - Latest source features retained: skip links/accessibility styling, Blog/Careers, PWA support, auth/dashboard/admin, Firebase config/rules, NFC panel/data, service routes, ads and root deployment files.
 - Integrated refreshed brand pages/assets and the 36-family Development catalogue with its CSS, JS and illustrations. The contact sign-in return path was updated in the shared app code.
-- Work presents only the in-house MODULOS identity. The refreshed Home/About/Work and `llms.txt` avoid unverified testimonials, client names, metrics, founder history and case-study claims. Contact excludes placeholder support-agent profiles.
+- The local Work page contains the in-house MODULOS identity and 18 format-specific motion-ad concepts; production `/work.html` was still brand-identity-only at the SEO audit date. The pages avoid invented testimonials, client names, metrics, founder biographies and case-study claims. Contact excludes placeholder support-agent profiles.
 - Static validation passed for 21 HTML pages, local links/assets, JSON-LD, metadata, manifest icons and all 15 public sitemap URLs. Account-only pages are excluded from the sitemap.
 - Baseline browser QA: 21 routes at 320, 390, 768 and 1440 px without horizontal overflow; Contact sign-in return, 36-item Development search and 18-second film playback passed. The current follow-up covers 18 routes, email/password signup and verification, protected portal/admin access, ticket/contact behavior, reduced motion and the separate silent 8-second motion banner. See `outputs/portal_auth_motion_update/FOLLOW_UP_QA.md`.
 - Firebase live sign-in/database writes and rule deployment were not performed. A separate follow-up emulator QA validates current database rules; it is not a live service test. PPTX passed package/slide checks but was not visually rendered. Email signature image path still needs live deployment verification.

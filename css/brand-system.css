@@ -35,6 +35,11 @@ nav>a:not(.btn):hover,.dd>a:hover,.dd:focus-within>a{color:var(--brand-cobalt)}
 footer{background:var(--brand-night)}
 footer .logo{color:#fff}
 footer .copy{border-color:rgba(255,255,255,.14)}
+.copy{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.brand-sound-toggle{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:transparent;color:rgba(255,255,255,.78);font:inherit;font-size:.7rem;font-weight:700;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.brand-sound-toggle:hover{border-color:var(--brand-lime);background:rgba(216,255,104,.08);color:#fff}
+.brand-sound-toggle[aria-pressed="true"]::before{color:var(--brand-lime);content:"♪"}
+.brand-sound-toggle[aria-pressed="false"]::before{content:"×"}
 input:focus,select:focus,textarea:focus{border-color:var(--brand-cobalt);box-shadow:0 0 0 4px rgba(0,71,179,.12)}
 :focus-visible{outline:3px solid var(--brand-lime);outline-offset:3px}
 @media(max-width:860px){nav{gap:14px}header .logo{font-size:.92rem}nav{background:var(--brand-paper)}}

@@ -1,0 +1,19 @@
+Placement,Dimensions,Aspect,File,Duration_s,FPS,Video,Audio,Pixel format,Bytes,SHA256
+3:1 Rectangle,300x100,300:100,MODULOS_Ad_3-1-rectangle_300x100.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,20351,1227250d75117a0c1b8aa292560a5f19f1652d76606b2c78c7408510febb1174
+Leaderboard,728x90,728:90,MODULOS_Ad_leaderboard_728x90.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,23884,d327961eecc27eab52bd7ab72a11f33beae6c48f00e3a08d43dc5d82ff70ed23
+Full Banner,468x60,468:60,MODULOS_Ad_full-banner_468x60.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,18391,076dc5dbe4af609ad69362ab8c2d3165d1cf10d47fe25a91133c17d4e0411c11
+Half Banner,234x60,234:60,MODULOS_Ad_half-banner_234x60.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,12574,069cae5dc8e5e9caf8bc7ebc9c45d5b3757f5ebde20466668f18d1ae6bb795b5
+Vertical Banner,120x240,120:240,MODULOS_Ad_vertical-banner_120x240.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,19024,8a9275c0b90065b25930fc645cdba4499aa798df8e9e46ab38594cea4145008f
+Medium Rectangle,300x250,300:250,MODULOS_Ad_medium-rectangle_300x250.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,27099,3da7f2ac3ff9bf778bd905e178a793a03ae5e4c7076bb34115003fd275ff7f85
+Pop-Under,720x300,720:300,MODULOS_Ad_pop-under_720x300.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,42306,bdb2bb378b174bd2c272fe939593856d22f7167cdbc65cfe3d726eae3199b1e0
+Button 1,120x90,120:90,MODULOS_Ad_button-1_120x90.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,12118,b431bc524c817cfb448e6805425c67fc9fc3149ea76441a6a695ec6539d5abca
+Button 2,120x60,120:60,MODULOS_Ad_button-2_120x60.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,12150,7aae1515245a5fa268bb143d224b21d8a9f2da8c18269f13d58e012f651a08be
+Micro Bar,88x31,88:31,MODULOS_Ad_micro-bar_88x31.mp4,6.0,30,H.264 / MP4,None (silent),yuv444p,8533,abcec5034e4005c0424f9fd89a23c9808b71b16bb89b40ac6533594db617c59b
+Square Pop-Up,250x250,250:250,MODULOS_Ad_square-pop-up_250x250.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,27473,7c4e7bdcb3df59ea5818f9108b5210b0eff6f1bacf9b06e27a75417fcb05e980
+Half Page Ad,300x600,300:600,MODULOS_Ad_half-page-ad_300x600.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,39600,bfa2e10f5cfb815cc7f09c1a836c92761992ae842e332077cd17fa7b80775b80
+Wide Skyscraper,160x600,160:600,MODULOS_Ad_wide-skyscraper_160x600.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,25439,21ae9b1361f4bb8ee3bd8d5d1499ca4308dcb85d005c9e1f40a5721d5483bbdb
+Skyscraper,120x600,120:600,MODULOS_Ad_skyscraper_120x600.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,21435,09c5eafa80b30eab10cc155591a4814ecdc2517f05465235513162eb562c5093
+Vertical Rectangle,240x400,240:400,MODULOS_Ad_vertical-rectangle_240x400.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,26843,c1122386a2945fedab626f4bfba25b32d711c45f7ee7e2e0a7176f5c6f41983b
+Large Rectangle,336x280,336:280,MODULOS_Ad_large-rectangle_336x280.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,29262,e457212499da995d0888877e9ca3f50a10adcc76a660378bee4a97dcccbcbb2b
+Rectangle,180x150,180:150,MODULOS_Ad_rectangle_180x150.mp4,6.0,30,H.264 / MP4,None (silent),yuv420p,17028,1425e0e5bec4734f48903d58c771ec7f92a9da4d2bfdede44f311177ba038e03
+Square Button,125x125,125:125,MODULOS_Ad_square-button_125x125.mp4,6.0,30,H.264 / MP4,None (silent),yuv444p,13431,e97a0edae9d2f4ec67fc6ec6b5690aa94c2e1cdd35b715bc492d27eeed82f496

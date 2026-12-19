@@ -6,8 +6,8 @@ Working website source for **modulos.in**. The tree contains the name-first MODU
 
 | Path | Purpose |
 |---|---|
-| `index.html`, `about.html`, `work.html`, `contact.html` | Company website and in-house brand identity project |
-| `development.html` and the other service pages | Published service catalogue |
+| `index.html`, `about.html`, `work.html`, `contact.html`, `support.html` | Company website, in-house work, public contact and support |
+| `development.html`, `startup-mvp-development.html` and the other service pages | Development catalogue and startup/MVP project pathway across existing capabilities |
 | `blog.html`, `careers.html`, `privacy.html`, `terms.html` | Editorial, careers and policy pages |
 | `login.html`, `dashboard.html`, `admin.html` | Email/password client portal and restricted admin dashboard |
 | `js/app.js`, `js/app.min.js` | Shared application logic and minified mirror |
@@ -17,13 +17,15 @@ Working website source for **modulos.in**. The tree contains the name-first MODU
 | `firebase.json`, `PORTAL_AUTH_SETUP.md` | Firebase CLI configuration and deployment prerequisites |
 | `nfcbusinesscp/`, `datas/`, `template.html` | Separate NFC business-card panel, data and page template |
 | `assets/brand/` | Approved logos, local fonts, motion, social assets, presentation and email signature |
+| `assets/brand/ads/` | Eighteen silent, exact-size motion-ad studies, their posters and a technical manifest |
+| `css/brand-upgrade.css` | Founder cards and responsive format-study gallery presentation |
 | `images/`, `ads/` | Site imagery and the sample ad creative referenced by the admin UI |
 | `sitemap.xml`, `robots.txt`, `llms.txt` | Search-crawler and answer-engine discovery files |
 | `scripts/` | NFC helper and brand build, metadata and rendering scripts |
 
 ## Brand system
 
-Primary line: **MODULOS — An Independent Digital Company.** Palette, typography, logo variants, motion identity and downloadable supporting files are documented in `assets/brand/BRAND_GUIDE.md`. The brand film and motion banner are original motion design, not documentary company footage. The Work page shows an in-house identity project; it does not claim client outcomes.
+Primary presentation: **MODULOS**. Descriptor: **An Independent Digital Company.** The name leads; the descriptor clarifies the company. Palette, typography, logo variants, motion identity and downloadable supporting files are documented in `assets/brand/BRAND_GUIDE.md`. The brand film, motion banner and 18-format ad-study set are original in-house concepts, not documentary company footage or third-party client work. The Work page contains in-house concept work only and does not claim client outcomes.
 
 ## Search and indexing readiness
 
@@ -31,8 +33,14 @@ Primary line: **MODULOS — An Independent Digital Company.** Palette, typograph
 - Portal, admin and 404 pages are marked `noindex` and are kept crawlable so search engines can read those directives. The separate NFC admin path remains disallowed in `robots.txt`; robots directives are not access control.
 - Structured-data asset URLs use the real, case-sensitive filenames in `assets/brand/`. The metadata helper preserves URL paths while standardizing brand text.
 - The Blog uses practical guidance and links to primary platform/Google documentation; it does not publish unverified client names, performance figures or results.
-- Founder details are not included until confirmed from an authoritative current source.
+- The About page lists only the founder names and roles confirmed by the company: Uvesh — Founder; Harsh Teotia — Co-founder. No biography, age, location or education claims are inferred.
 - A sitemap does not force indexing or guarantee rankings. After a future deployment, verify the production domain and sitemap in Google Search Console.
+
+## Motion and interaction
+
+- All embedded videos are configured to autoplay muted, loop inline and retain native controls. Browser autoplay decisions can still override site markup; the implementation respects reduced-motion and data-saver preferences, and keeps posters/controls as a fallback. See [MDN's autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
+- The 18 motion-ad previews use lazy source loading and pause when scrolled well off screen, then resume when visible. Under reduced-motion or data-saver settings, a visitor can choose to play a preview with its native controls.
+- A short synthesized UI tap plays only on selected primary calls to action after a visitor click. The footer toggle lets visitors turn it off; the preference is saved locally. No audio starts automatically.
 
 ## Local preview and checks
 

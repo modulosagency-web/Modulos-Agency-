@@ -34,7 +34,7 @@
 
 - A small set of square “modules” assembles, aligns or passes a signal tile to introduce a scene.
 - Ease into place; allow a short settled hold; resolve to the name once. Avoid constant pulsing, logo spam, noisy glitch effects, fake dashboards and fabricated people or footage.
-- Motion should work without sound and respect reduced-motion preferences. The brand film is original motion design, not documentary footage.
+- Motion should work without sound and respect reduced-motion preferences. Website videos are muted, configured to autoplay and loop inline, and retain native controls. Browser and data-saver preferences may pause playback. The brand film and ad studies are original motion design, not documentary footage.
 
 ## Voice and factual-use rules
 
@@ -47,9 +47,10 @@
 
 - `logos/` — lockups, wordmark, favicon and preserved original M marks.
 - `video/` — brand-film master, poster and captions; short intro/outro cuts; and the silent 8-second `modulos-motion-banner.mp4` with its poster.
+- `ads/` — 18 silent six-second H.264 motion-ad concept studies, format-specific posters, a contact sheet and `FORMAT_INDEX.csv` with dimensions and checksums. See `ads/README.md` for platform-compatibility notes.
 - `social/` — editable social template and share-card artwork.
 - `presentation/` — editable company presentation template.
 - `fonts/` — local Manrope font files and OFL license.
 - `brand-system.css` — website tokens, shared brand styling and local typography.
 
-All new public-facing media is kept within `src/assets/brand/` so a static-site deployment can serve it without a build step. The source snapshot is outside `src/` under `outputs/backups/` and is not web-accessible.
+All public-facing media is kept under `assets/brand/` at the repository root so a static-site deployment can serve it without a build step. The separate source/review materials and release outputs are not used as public asset paths.

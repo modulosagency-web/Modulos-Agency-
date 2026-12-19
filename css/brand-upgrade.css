@@ -1,0 +1,28 @@
+/* MODULOS leadership, motion-ad studies and discreet interface-sound control. */
+.brand-founder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:920px}
+.brand-founder-card{position:relative;isolation:isolate;overflow:hidden;min-height:180px;padding:27px;border:1px solid #dfe3e9;border-radius:14px;background:linear-gradient(135deg,#fff 0%,#f5f4ef 100%);box-shadow:0 10px 30px rgba(16,20,29,.045)}
+.brand-founder-card::after{position:absolute;z-index:-1;right:-22px;bottom:-58px;width:164px;height:164px;border:1px solid rgba(0,71,179,.12);border-radius:24px;box-shadow:0 0 0 18px rgba(0,71,179,.025),0 0 0 38px rgba(0,71,179,.018);content:"";transform:rotate(24deg)}
+.brand-founder-role{display:inline-flex;padding:6px 9px;border-radius:5px;background:#eef4ff;color:var(--brand-cobalt);font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.brand-founder-card h3{margin:34px 0 0;color:var(--brand-ink);font-size:clamp(1.65rem,3.2vw,2.3rem);letter-spacing:-.06em}
+.brand-ad-section{padding:76px 0;background:var(--brand-paper)}
+.brand-ad-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:32px;align-items:end;margin-bottom:28px}
+.brand-ad-heading h2{max-width:760px;margin:0;color:var(--brand-ink);font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.065em;line-height:1.02}
+.brand-ad-heading p{max-width:560px;margin:10px 0 0;color:var(--brand-slate);font-size:.94rem;line-height:1.75}
+.brand-ad-overview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:22px;align-items:center;margin-bottom:26px;padding:18px;border:1px solid #dfe3e9;border-radius:14px;background:#fff}
+.brand-ad-overview figure{margin:0;overflow:hidden;border-radius:9px;background:var(--brand-night)}
+.brand-ad-overview img{display:block;width:100%;max-height:360px;object-fit:contain}
+.brand-ad-overview figcaption{padding:9px 12px;color:rgba(238,243,252,.72);font-size:.72rem}
+.brand-ad-overview-copy h3{margin:0 0 9px;font-size:1.2rem;letter-spacing:-.035em}
+.brand-ad-overview-copy p{margin:0;color:var(--brand-slate);font-size:.86rem;line-height:1.75}
+.brand-ad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.brand-ad-card{overflow:hidden;border:1px solid #dde1e7;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(16,20,29,.04)}
+.brand-ad-stage{display:grid;place-items:center;height:228px;margin:0;padding:14px;overflow:hidden;background:var(--brand-night)}
+.brand-ad-stage video{display:block;width:100%;height:100%;border-radius:5px;background:#07111f;object-fit:contain}
+.brand-ad-meta{padding:15px 16px 17px}
+.brand-ad-meta h3{margin:0;color:var(--brand-ink);font-size:.94rem;letter-spacing:-.025em}
+.brand-ad-meta p{margin:5px 0 13px;color:var(--brand-slate);font-size:.76rem}
+.brand-ad-meta .brand-downloads a{padding:7px 9px;font-size:.7rem}
+.brand-ad-note{margin-top:18px;padding:16px 18px;border-left:3px solid var(--brand-cobalt);border-radius:0 8px 8px 0;background:#fff;color:var(--brand-slate);font-size:.82rem;line-height:1.7}
+@media(max-width:900px){.brand-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-ad-heading,.brand-ad-overview{grid-template-columns:1fr}.brand-ad-overview img{max-height:320px}}
+@media(max-width:560px){.brand-founder-grid,.brand-ad-grid{grid-template-columns:1fr}.brand-founder-card{min-height:150px}.brand-founder-card h3{margin-top:26px}.brand-ad-section{padding:48px 0}.brand-ad-stage{height:210px}.brand-ad-overview{padding:12px}.brand-ad-heading{gap:10px}}
+@media(prefers-reduced-motion:reduce){.brand-founder-card::after{display:none}.brand-sound-toggle{transition:none}}

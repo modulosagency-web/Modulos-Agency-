@@ -14,6 +14,7 @@
 .brand-tags li{padding:6px 10px;border:1px solid rgba(255,255,255,.17);border-radius:5px;color:rgba(255,255,255,.66);font-size:.7rem;font-weight:700;letter-spacing:.04em}
 .brand-film-frame{margin:0;padding:10px;border:1px solid rgba(210,226,255,.2);border-radius:18px;background:rgba(255,255,255,.06);box-shadow:0 30px 90px rgba(0,0,0,.32);backdrop-filter:blur(10px)}
 .brand-film-frame video{display:block;width:100%;aspect-ratio:16/9;border-radius:11px;background:#07111f;object-fit:cover}
+.brand-film-frame img{display:block;width:100%;aspect-ratio:4/3;border-radius:11px;background:#07111f;object-fit:cover}
 .brand-film-frame figcaption{display:flex;justify-content:space-between;gap:12px;padding:12px 5px 2px;color:rgba(255,255,255,.72);font-size:.75rem}
 .brand-film-frame figcaption strong{color:#fff;font-weight:700}.brand-film-frame figcaption span{white-space:nowrap;color:var(--brand-lime)}
 .brand-home .brand-section{padding:88px 0}.brand-home .brand-section.paper{background:var(--brand-paper)}.brand-home .brand-section.white{background:#fff}
