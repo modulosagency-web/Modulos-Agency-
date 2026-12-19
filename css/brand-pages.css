@@ -14,7 +14,6 @@
 .brand-tags li{padding:6px 10px;border:1px solid rgba(255,255,255,.17);border-radius:5px;color:rgba(255,255,255,.66);font-size:.7rem;font-weight:700;letter-spacing:.04em}
 .brand-film-frame{margin:0;padding:10px;border:1px solid rgba(210,226,255,.2);border-radius:18px;background:rgba(255,255,255,.06);box-shadow:0 30px 90px rgba(0,0,0,.32);backdrop-filter:blur(10px)}
 .brand-film-frame video{display:block;width:100%;aspect-ratio:16/9;border-radius:11px;background:#07111f;object-fit:cover}
-.brand-film-frame img{display:block;width:100%;aspect-ratio:4/3;border-radius:11px;background:#07111f;object-fit:cover}
 .brand-film-frame figcaption{display:flex;justify-content:space-between;gap:12px;padding:12px 5px 2px;color:rgba(255,255,255,.72);font-size:.75rem}
 .brand-film-frame figcaption strong{color:#fff;font-weight:700}.brand-film-frame figcaption span{white-space:nowrap;color:var(--brand-lime)}
 .brand-home .brand-section{padding:88px 0}.brand-home .brand-section.paper{background:var(--brand-paper)}.brand-home .brand-section.white{background:#fff}
@@ -91,3 +90,13 @@
 .blog-article h2 i{flex:none;margin-top:.15em;color:var(--p);font-size:.95em}
 .blog-article .postbody p{margin:0 0 12px;padding:0}
 .blog-article .postbody p:last-child{margin-bottom:0}
+
+/* Use the supplied vector texture as a restrained surface treatment, not a public asset showcase. */
+.brand-home .brand-hero::before{position:absolute;z-index:0;inset:0;content:"";pointer-events:none;background:url('../assets/creative-library/textures/001-modular-grid-open-spacing.svg') 0 0/512px 512px repeat;opacity:.18}
+.brand-kit-hero{background-image:url('../assets/creative-library/textures/001-modular-grid-open-spacing.svg');background-repeat:repeat;background-size:512px 512px}
+/* Service-card icons are small, contextual UI cues. */
+.brand-service-num.has-resource-icon{gap:8px;letter-spacing:.08em}
+.brand-service-num.has-resource-icon::before{display:none}
+.brand-service-num.has-resource-icon img{display:block;flex:none;width:27px;height:27px;padding:3px;border:1px solid rgba(0,71,179,.1);border-radius:6px;background:#fff;object-fit:contain}
+.brand-service-num.has-resource-icon+h3{margin-top:14px}
+.brand-tagline{max-width:600px;margin:11px 0 0;color:var(--brand-lime);font-size:clamp(.92rem,1.45vw,1.12rem);font-weight:800;letter-spacing:-.015em;line-height:1.5}

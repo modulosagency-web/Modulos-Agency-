@@ -1,24 +1,28 @@
 # MODULOS
 
-> MODULOS is an independent digital company. Its official website is https://modulos.in/.
+> Modulos Digital is an all-in-one digital solutions company. Its official website is https://modulos.in/.
 
 ## Company facts
 - Primary presentation: MODULOS
+- Tagline: Building Technology. Creating Experiences. Empowering Businesses.
 - Descriptor: An Independent Digital Company.
 - Official website: https://modulos.in/
 - Public contact: support@modulos.in · +91 77365 12393
-- Confirmed founder roles: Uvesh — Founder; Harsh Teotia — Co-founder.
-- No office address, awards, certifications, client list, performance figures or service guarantees are asserted here.
+- Founded: 01/01/2025 (2025-01-01).
+- Company location: Ernakulam, Kerala, India.
+- Founders: Muhammad Uvesh — Founder; Harsh — Co-Founder.
+- Team: 20+ members.
+- No street address, client list, performance figures or service guarantees are asserted here.
 
 ## Published services
-- Website and web application development; mobile app development; game development; and the development capabilities listed in the catalogue.
+- Web and app development; software development; game development; gaming modifications and plugins; YouTube production; video editing; digital marketing; social media management; branding; and business support.
 - Startup and MVP project discussions use existing catalogue capabilities. No fixed MVP package, price, delivery date or outcome is published.
 - UI/UX, digital product interface and graphic design.
 - Video production support and editing; social media strategy and creative; YouTube production; gaming and esports creative support.
 
 ## Public pages
 - [Home](https://modulos.in/): company identity and service discovery
-- [About](https://modulos.in/about.html): confirmed founder names and roles
+- [About](https://modulos.in/about.html): company story, founding date, Ernakulam location, team and founders
 - [Development](https://modulos.in/development.html): searchable catalogue of development service families and project pathways
 - [Startup & MVP Development](https://modulos.in/startup-mvp-development.html): enquiry path across existing web, mobile, design, testing and game-development capabilities; no fixed package or outcome claims
 - [UI/UX & Graphic Design](https://modulos.in/designing.html)
@@ -39,4 +43,4 @@
 - The project/contact form and portal actions require sign-in and verified email. No response-time SLA is stated here.
 
 ## Identity note
-The company presents as MODULOS, with the descriptor “An Independent Digital Company.” The public site is English-language. Service scope, timing and budget are confirmed per enquiry; no search ranking, AI mention or business outcome is guaranteed.
+The company presents as MODULOS / Modulos Digital, with the descriptor “An Independent Digital Company” and the tagline “Building Technology. Creating Experiences. Empowering Businesses.” The public site is English-language. Service scope, timing and budget are confirmed per enquiry; no search ranking, AI mention or business outcome is guaranteed.

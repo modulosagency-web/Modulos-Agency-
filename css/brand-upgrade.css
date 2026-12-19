@@ -26,3 +26,8 @@
 @media(max-width:900px){.brand-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-ad-heading,.brand-ad-overview{grid-template-columns:1fr}.brand-ad-overview img{max-height:320px}}
 @media(max-width:560px){.brand-founder-grid,.brand-ad-grid{grid-template-columns:1fr}.brand-founder-card{min-height:150px}.brand-founder-card h3{margin-top:26px}.brand-ad-section{padding:48px 0}.brand-ad-stage{height:210px}.brand-ad-overview{padding:12px}.brand-ad-heading{gap:10px}}
 @media(prefers-reduced-motion:reduce){.brand-founder-card::after{display:none}.brand-sound-toggle{transition:none}}
+
+.brand-about-page .brand-about-intro .brand-company-facts{display:flex;flex-wrap:wrap;gap:9px 22px;margin-top:20px}
+.brand-about-page .brand-about-intro .brand-company-facts p{display:flex;align-items:baseline;gap:8px;max-width:none;margin:0;color:var(--brand-slate);font-size:.86rem;font-weight:700;line-height:1.5}
+.brand-about-page .brand-about-intro .brand-company-facts p>span:first-child{color:var(--brand-slate);font-size:.7rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.brand-company-facts time,.brand-company-facts .value{color:var(--brand-cobalt);font-variant-numeric:tabular-nums}

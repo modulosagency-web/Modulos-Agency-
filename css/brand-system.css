@@ -44,3 +44,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-cobalt);box-sha
 :focus-visible{outline:3px solid var(--brand-lime);outline-offset:3px}
 @media(max-width:860px){nav{gap:14px}header .logo{font-size:.92rem}nav{background:var(--brand-paper)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Local resource-library icons used in the matching service-page UI. */
+.ic.resource-icon{border:1px solid rgba(0,71,179,.12);background:#eef3fb}
+.ic.resource-icon img{display:block;width:32px;height:32px;object-fit:contain}

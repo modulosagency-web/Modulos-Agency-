@@ -17,8 +17,9 @@ Working website source for **modulos.in**. The tree contains the name-first MODU
 | `firebase.json`, `PORTAL_AUTH_SETUP.md` | Firebase CLI configuration and deployment prerequisites |
 | `nfcbusinesscp/`, `datas/`, `template.html` | Separate NFC business-card panel, data and page template |
 | `assets/brand/` | Approved logos, local fonts, motion, social assets, presentation and email signature |
+| `assets/creative-library/` | 900 static SVG references, with JSON/CSV indexes; selected icons and a texture are used in normal site UI, with no public gallery |
 | `assets/brand/ads/` | Eighteen silent, exact-size motion-ad studies, their posters and a technical manifest |
-| `css/brand-upgrade.css` | Founder cards and responsive format-study gallery presentation |
+| `css/brand-upgrade.css` | Founder cards and responsive in-house format-study presentation |
 | `images/`, `ads/` | Site imagery and the sample ad creative referenced by the admin UI |
 | `sitemap.xml`, `robots.txt`, `llms.txt` | Search-crawler and answer-engine discovery files |
 | `scripts/` | NFC helper and brand build, metadata and rendering scripts |
@@ -33,7 +34,7 @@ Primary presentation: **MODULOS**. Descriptor: **An Independent Digital Company.
 - Portal, admin and 404 pages are marked `noindex` and are kept crawlable so search engines can read those directives. The separate NFC admin path remains disallowed in `robots.txt`; robots directives are not access control.
 - Structured-data asset URLs use the real, case-sensitive filenames in `assets/brand/`. The metadata helper preserves URL paths while standardizing brand text.
 - The Blog uses practical guidance and links to primary platform/Google documentation; it does not publish unverified client names, performance figures or results.
-- The About page lists only the founder names and roles confirmed by the company: Uvesh — Founder; Harsh Teotia — Co-founder. No biography, age, location or education claims are inferred.
+- The About page lists the company facts supplied by MODULOS: founded January 1, 2025; based in Ernakulam, Kerala, India; Muhammad Uvesh — Founder; Harsh — Co-Founder; and a 20+ member team. No street address, personal biography or education claim is inferred.
 - A sitemap does not force indexing or guarantee rankings. After a future deployment, verify the production domain and sitemap in Google Search Console.
 
 ## Motion and interaction
